@@ -28,6 +28,144 @@ interface AstNodeLike {
   body?: AstNodeLike[];
 }
 
+interface ScriptAstNode {
+  type?: string;
+  start?: number;
+  end?: number;
+  name?: string;
+  operator?: string;
+  label?: ScriptAstNode;
+  body?: ScriptAstNode | ScriptAstNode[];
+  expression?: ScriptAstNode;
+  left?: ScriptAstNode;
+  right?: ScriptAstNode;
+  test?: ScriptAstNode;
+  consequent?: ScriptAstNode;
+  alternate?: ScriptAstNode | null;
+  argument?: ScriptAstNode;
+  callee?: ScriptAstNode;
+  arguments?: ScriptAstNode[];
+  object?: ScriptAstNode;
+  property?: ScriptAstNode;
+  declarations?: ScriptAstNode[];
+  init?: ScriptAstNode | null;
+  elements?: Array<ScriptAstNode | null>;
+  properties?: ScriptAstNode[];
+  value?: ScriptAstNode;
+}
+
+function walkEstree(node: ScriptAstNode | null | undefined, visit: (n: ScriptAstNode) => void): void {
+  if (!node || typeof node !== 'object') return;
+  visit(node);
+  const childKeys: Array<keyof ScriptAstNode> = [
+    'body',
+    'expression',
+    'left',
+    'right',
+    'test',
+    'consequent',
+    'alternate',
+    'argument',
+    'callee',
+    'arguments',
+    'object',
+    'property',
+    'declarations',
+    'init',
+    'elements',
+    'properties',
+    'value',
+  ];
+  for (const key of childKeys) {
+    const val = node[key];
+    if (Array.isArray(val)) {
+      for (const item of val) {
+        if (item && typeof item === 'object') walkEstree(item as ScriptAstNode, visit);
+      }
+    } else if (val && typeof val === 'object') {
+      walkEstree(val as ScriptAstNode, visit);
+    }
+  }
+}
+
+type ReactiveClassification =
+  | { kind: 'derived'; varName: string; expr: string }
+  | { kind: 'derived-by-review'; target: string }
+  | { kind: 'effect-review' };
+
+function hasImpureOperations(node: ScriptAstNode): boolean {
+  let impure = false;
+  walkEstree(node, (n) => {
+    if (impure) return;
+    if (n.type === 'AwaitExpression' || n.type === 'AssignmentExpression' || n.type === 'UpdateExpression') {
+      impure = true;
+      return;
+    }
+    if (
+      n.type === 'CallExpression' &&
+      n.callee?.type === 'MemberExpression' &&
+      n.callee.object?.type === 'Identifier' &&
+      n.callee.object.name === 'console'
+    ) {
+      impure = true;
+    }
+  });
+  return impure;
+}
+
+function classifyReactiveLabel(stmt: ScriptAstNode, content: string): ReactiveClassification {
+  const body = Array.isArray(stmt.body) ? undefined : stmt.body;
+  if (!body) return { kind: 'effect-review' };
+
+  // Bucket 1: Single pure reactive assignment `$: varName = expr;` -> safe `$derived(expr)`
+  if (
+    body.type === 'ExpressionStatement' &&
+    body.expression?.type === 'AssignmentExpression' &&
+    body.expression.operator === '=' &&
+    body.expression.left?.type === 'Identifier' &&
+    body.expression.left.name &&
+    body.expression.right?.start !== undefined &&
+    body.expression.right.end !== undefined &&
+    !hasImpureOperations(body.expression.right)
+  ) {
+    return {
+      kind: 'derived',
+      varName: body.expression.left.name,
+      expr: content.slice(body.expression.right.start, body.expression.right.end).trim(),
+    };
+  }
+
+  // Bucket 2: Multi-step/conditional block assigning to a single identifier -> `$derived.by` review
+  const assignedTargets = new Set<string>();
+  let hasMemberMutation = false;
+  let hasAwaitOrConsole = false;
+  walkEstree(body, (n) => {
+    if (n.type === 'AssignmentExpression') {
+      if (n.left?.type === 'Identifier' && n.left.name) {
+        assignedTargets.add(n.left.name);
+      } else {
+        hasMemberMutation = true;
+      }
+    } else if (n.type === 'AwaitExpression' || n.type === 'UpdateExpression') {
+      hasAwaitOrConsole = true;
+    } else if (
+      n.type === 'CallExpression' &&
+      n.callee?.type === 'MemberExpression' &&
+      n.callee.object?.type === 'Identifier' &&
+      n.callee.object.name === 'console'
+    ) {
+      hasAwaitOrConsole = true;
+    }
+  });
+
+  if (!hasMemberMutation && !hasAwaitOrConsole && assignedTargets.size === 1) {
+    return { kind: 'derived-by-review', target: [...assignedTargets][0]! };
+  }
+
+  // Bucket 3: Side-effect `$:` (e.g. `$: if (open) loadData();`, `console.log`, DOM writes)
+  return { kind: 'effect-review' };
+}
+
 function walkSvelteNodes(node: AstNodeLike | undefined, visit: (n: AstNodeLike) => void): void {
   if (!node) return;
   visit(node);
@@ -190,29 +328,61 @@ function analyzeSvelte(ctx: CheckContext): Diagnostic[] {
       });
     }
 
-    const reactiveRe = /^\s*\$:\s*([A-Za-z_$][\w$]*)\s*=\s*([^;\n]+);?/gm;
-    let rxMatch: RegExpExecArray | null;
-    while ((rxMatch = reactiveRe.exec(scriptText)) !== null) {
-      const leadingWs = rxMatch[0].match(/^\s*/)?.[0] ?? '';
-      const absStart = scriptStart + rxMatch.index + leadingWs.length;
-      const absEnd = scriptStart + rxMatch.index + rxMatch[0].length;
-      const varName = rxMatch[1];
-      const expr = rxMatch[2].trim();
-      diagnostics.push({
-        ruleId: 'svelte/no-legacy-reactive-label',
-        category: 'migration',
-        severity: 'info',
-        framework: 'svelte',
-        filePath,
-        message: `Legacy Svelte 3/4 "$: ${varName} = ..." can be migrated to Svelte 5 "$derived(...)".`,
-        span: offsetToSpan(content, absStart, absEnd),
-        fix: {
-          start: absStart,
-          end: absEnd,
-          replacement: `const ${varName} = $derived(${expr});`,
-          description: `Migrate $: ${varName} -> $derived()`,
-        },
-      });
+    const scriptBody = (ast.instance.content.body ?? []) as ScriptAstNode[];
+    for (const stmt of scriptBody) {
+      if (
+        stmt.type !== 'LabeledStatement' ||
+        stmt.label?.type !== 'Identifier' ||
+        stmt.label.name !== '$' ||
+        stmt.start === undefined ||
+        stmt.end === undefined
+      ) {
+        continue;
+      }
+
+      const absStart = stmt.start;
+      const absEnd = stmt.end;
+      const classified = classifyReactiveLabel(stmt, content);
+
+      if (classified.kind === 'derived') {
+        diagnostics.push({
+          ruleId: 'svelte/no-legacy-reactive-label',
+          category: 'migration',
+          severity: 'info',
+          framework: 'svelte',
+          filePath,
+          message: `Legacy Svelte 3/4 "$: ${classified.varName} = ..." can be migrated to Svelte 5 "$derived(...)".`,
+          span: offsetToSpan(content, absStart, absEnd),
+          fix: {
+            start: absStart,
+            end: absEnd,
+            replacement: `const ${classified.varName} = $derived(${classified.expr});`,
+            description: `Migrate $: ${classified.varName} -> $derived()`,
+          },
+        });
+      } else if (classified.kind === 'derived-by-review') {
+        diagnostics.push({
+          ruleId: 'svelte/no-legacy-reactive-label',
+          category: 'migration',
+          severity: 'warning',
+          framework: 'svelte',
+          filePath,
+          message: `Legacy Svelte 3/4 "$:" block assigns to "${classified.target}" across multiple statements/branches. Review manually: use "const ${classified.target} = $derived.by(() => ...)" if pure, or "$effect(() => ...)" if it has side effects.`,
+          suggestion: `Prefer $derived.by() for multi-step derived state; use $effect() only for side effects.`,
+          span: offsetToSpan(content, absStart, absEnd),
+        });
+      } else {
+        diagnostics.push({
+          ruleId: 'svelte/no-legacy-reactive-label',
+          category: 'migration',
+          severity: 'warning',
+          framework: 'svelte',
+          filePath,
+          message: `Legacy Svelte 3/4 side-effect "$:" cannot be safely auto-migrated to "$derived". Review manually: use "$effect(() => ...)" for external side effects, or move into an event handler if user-triggered.`,
+          suggestion: `Flagged for human review instead of guessing $derived vs $effect.`,
+          span: offsetToSpan(content, absStart, absEnd),
+        });
+      }
     }
   }
 
