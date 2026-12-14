@@ -1,9 +1,9 @@
 {
   "name": "@madhavsharmaofficial/design-guard-mcp",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "type": "module",
   "bin": {
-    "design-guard-mcp": "./dist/bin.js"
+    "design-guard-mcp": "dist/bin.js"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -33,7 +33,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/madhav669/design-guard.git"
+    "url": "git+https://github.com/madhav669/design-guard.git"
   },
   "publishConfig": {
     "access": "public"
