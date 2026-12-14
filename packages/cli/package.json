@@ -13,8 +13,8 @@
     "test": "node --test dist/**/*.test.js"
   },
   "dependencies": {
-    "@madhavsharmaofficial/design-guard-core": "0.1.0",
-    "@madhavsharmaofficial/design-guard-mcp": "0.1.0"
+    "@madhavsharmaofficial/design-guard-core": "0.1.1",
+    "@madhavsharmaofficial/design-guard-mcp": "0.1.1"
   },
   "devDependencies": {
     "@types/node": "^22.13.0"
