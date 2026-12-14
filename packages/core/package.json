@@ -1,6 +1,6 @@
 {
   "name": "@madhavsharmaofficial/design-guard-core",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -50,5 +50,9 @@
   "homepage": "https://github.com/madhav669/design-guard#readme",
   "bugs": {
     "url": "https://github.com/madhav669/design-guard/issues"
-  }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ]
 }
