@@ -1,6 +1,6 @@
 {
   "name": "@madhavsharmaofficial/design-guard",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "bin": {
     "design-guard": "./dist/bin.js"
@@ -26,5 +26,30 @@
   },
   "publishConfig": {
     "access": "public"
+  },
+  "description": "Multi-framework AI-era Design System governance, deterministic AST codemod CLI, MCP server, and Studio UI.",
+  "keywords": [
+    "design-system",
+    "design-tokens",
+    "ast",
+    "codemod",
+    "mcp",
+    "model-context-protocol",
+    "linter",
+    "accessibility",
+    "ssr",
+    "react",
+    "nextjs",
+    "react-native",
+    "svelte",
+    "vue",
+    "swiftui",
+    "jetpack-compose",
+    "typescript"
+  ],
+  "author": "Madhav Sharma <ms761256@gmail.com>",
+  "homepage": "https://github.com/madhav669/design-guard#readme",
+  "bugs": {
+    "url": "https://github.com/madhav669/design-guard/issues"
   }
 }

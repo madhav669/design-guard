@@ -1,6 +1,6 @@
 {
   "name": "@madhavsharmaofficial/design-guard-core",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -25,5 +25,30 @@
   },
   "publishConfig": {
     "access": "public"
+  },
+  "description": "Core token registry, AST rule engine, reverse-offset patcher, and LLM migration fallback for design-guard.",
+  "keywords": [
+    "design-system",
+    "design-tokens",
+    "ast",
+    "codemod",
+    "mcp",
+    "model-context-protocol",
+    "linter",
+    "accessibility",
+    "ssr",
+    "react",
+    "nextjs",
+    "react-native",
+    "svelte",
+    "vue",
+    "swiftui",
+    "jetpack-compose",
+    "typescript"
+  ],
+  "author": "Madhav Sharma <ms761256@gmail.com>",
+  "homepage": "https://github.com/madhav669/design-guard#readme",
+  "bugs": {
+    "url": "https://github.com/madhav669/design-guard/issues"
   }
 }
