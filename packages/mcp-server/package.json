@@ -1,5 +1,5 @@
 {
-  "name": "@design-guard/mcp-server",
+  "name": "@madhavsharmaofficial/design-guard-mcp",
   "version": "0.1.0",
   "type": "module",
   "main": "./dist/index.js",
@@ -16,15 +16,23 @@
     "test": "node --test dist/**/*.test.js"
   },
   "dependencies": {
-    "@design-guard/adapter-native": "0.1.0",
-    "@design-guard/adapter-react-family": "0.1.0",
-    "@design-guard/adapter-svelte": "0.1.0",
-    "@design-guard/adapter-vue": "0.1.0",
-    "@design-guard/core": "0.1.0",
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "zod": "^3.24.2"
+    "zod": "^3.24.2",
+    "@madhavsharmaofficial/design-guard-adapter-native": "0.1.0",
+    "@madhavsharmaofficial/design-guard-adapter-react-family": "0.1.0",
+    "@madhavsharmaofficial/design-guard-adapter-svelte": "0.1.0",
+    "@madhavsharmaofficial/design-guard-adapter-vue": "0.1.0",
+    "@madhavsharmaofficial/design-guard-core": "0.1.0"
   },
   "devDependencies": {
     "@types/node": "^22.13.0"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/madhav669/design-guard.git"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

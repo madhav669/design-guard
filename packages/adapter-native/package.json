@@ -1,5 +1,5 @@
 {
-  "name": "@design-guard/adapter-native",
+  "name": "@madhavsharmaofficial/design-guard-adapter-native",
   "version": "0.1.0",
   "type": "module",
   "main": "./dist/index.js",
@@ -16,11 +16,19 @@
     "test": "node --test dist/**/*.test.js"
   },
   "dependencies": {
-    "@design-guard/core": "0.1.0",
     "tree-sitter-wasms": "^0.1.13",
-    "web-tree-sitter": "0.22.6"
+    "web-tree-sitter": "0.22.6",
+    "@madhavsharmaofficial/design-guard-core": "0.1.0"
   },
   "devDependencies": {
     "@types/node": "^22.13.0"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/madhav669/design-guard.git"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

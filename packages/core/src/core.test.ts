@@ -17,7 +17,7 @@ import {
   type FrameworkAdapter,
 } from './index.js';
 
-describe('@design-guard/core tokens', () => {
+describe('@madhavsharmaofficial/design-guard-core tokens', () => {
   it('normalizes 3-digit and 6-digit hex colors', () => {
     assert.equal(normalizeHexColor('#FFF'), '#ffffff');
     assert.equal(normalizeHexColor(' #3B82F6 '), '#3b82f6');
@@ -37,7 +37,7 @@ describe('@design-guard/core tokens', () => {
   });
 });
 
-describe('@design-guard/core patcher', () => {
+describe('@madhavsharmaofficial/design-guard-core patcher', () => {
   it('computes accurate 1-based line and column spans', () => {
     const src = 'line1\n  line2\nline3';
     const span = offsetToSpan(src, 8, 13);
@@ -68,7 +68,7 @@ describe('@design-guard/core patcher', () => {
   });
 });
 
-describe('@design-guard/core config and engine', () => {
+describe('@madhavsharmaofficial/design-guard-core config and engine', () => {
   it('loads defaults when config file is missing and merges partial config', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'dg-core-'));
     try {

@@ -9,7 +9,7 @@ import {
   type Diagnostic,
   type FrameworkAdapter,
   type MigrateContext,
-} from '@design-guard/core';
+} from '@madhavsharmaofficial/design-guard-core';
 
 const require = createRequire(import.meta.url);
 

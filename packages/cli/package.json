@@ -1,5 +1,5 @@
 {
-  "name": "design-guard",
+  "name": "@madhavsharmaofficial/design-guard",
   "version": "0.1.0",
   "type": "module",
   "bin": {
@@ -13,10 +13,18 @@
     "test": "node --test dist/**/*.test.js"
   },
   "dependencies": {
-    "@design-guard/core": "0.1.0",
-    "@design-guard/mcp-server": "0.1.0"
+    "@madhavsharmaofficial/design-guard-core": "0.1.0",
+    "@madhavsharmaofficial/design-guard-mcp": "0.1.0"
   },
   "devDependencies": {
     "@types/node": "^22.13.0"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/madhav669/design-guard.git"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

@@ -18,7 +18,7 @@ import {
   type MigrationTarget,
   type LLMProvider,
   type DesignGuardConfig,
-} from '@design-guard/core';
+} from '@madhavsharmaofficial/design-guard-core';
 
 type JsxElementLike = JsxOpeningElement | JsxSelfClosingElement;
 

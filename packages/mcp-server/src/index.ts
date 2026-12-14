@@ -9,15 +9,15 @@ import {
   type Diagnostic,
   type FrameworkId,
   type LLMProvider,
-} from '@design-guard/core';
+} from '@madhavsharmaofficial/design-guard-core';
 import {
   NextjsAdapter,
   ReactAdapter,
   ReactNativeAdapter,
-} from '@design-guard/adapter-react-family';
-import { SvelteAdapter } from '@design-guard/adapter-svelte';
-import { VueAdapter } from '@design-guard/adapter-vue';
-import { KotlinAdapter, SwiftAdapter } from '@design-guard/adapter-native';
+} from '@madhavsharmaofficial/design-guard-adapter-react-family';
+import { SvelteAdapter } from '@madhavsharmaofficial/design-guard-adapter-svelte';
+import { VueAdapter } from '@madhavsharmaofficial/design-guard-adapter-vue';
+import { KotlinAdapter, SwiftAdapter } from '@madhavsharmaofficial/design-guard-adapter-native';
 
 const FRAMEWORK_VALUES = [
   'react',

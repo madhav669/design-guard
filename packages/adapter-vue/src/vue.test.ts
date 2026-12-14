@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { DesignGuardEngine } from '@design-guard/core';
+import { DesignGuardEngine } from '@madhavsharmaofficial/design-guard-core';
 import { VueAdapter } from './index.js';
 
 describe('VueAdapter', () => {

@@ -95,7 +95,7 @@ describe('design-guard CLI', () => {
   it('scans the 7-language polyglot fixture directory end-to-end', async () => {
     const { resolve } = await import('node:path');
     const polyglotDir = resolve(process.cwd(), '../../fixtures/polyglot-app');
-    const { createFullEngine } = await import('@design-guard/mcp-server');
+    const { createFullEngine } = await import('@madhavsharmaofficial/design-guard-mcp');
     const engine = createFullEngine();
     const results = await engine.checkDirectory(polyglotDir);
     const frameworks = new Set(results.map((r) => r.framework));

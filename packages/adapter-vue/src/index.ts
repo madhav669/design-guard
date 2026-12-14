@@ -7,7 +7,7 @@ import {
   type Diagnostic,
   type FrameworkAdapter,
   type MigrateContext,
-} from '@design-guard/core';
+} from '@madhavsharmaofficial/design-guard-core';
 
 interface VueTemplateNode {
   type: number;

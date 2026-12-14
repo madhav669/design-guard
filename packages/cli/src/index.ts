@@ -8,12 +8,12 @@ import {
   loadConfig,
   writeDefaultConfig,
   type FrameworkId,
-} from '@design-guard/core';
+} from '@madhavsharmaofficial/design-guard-core';
 import {
   createFullEngine,
   generateGuardedComponent,
   startMcpStdioServer,
-} from '@design-guard/mcp-server';
+} from '@madhavsharmaofficial/design-guard-mcp';
 
 const MIME_TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',

@@ -2,13 +2,13 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import type { LLMProvider } from '@design-guard/core';
+import type { LLMProvider } from '@madhavsharmaofficial/design-guard-core';
 import {
   createDesignGuardMcpServer,
   generateGuardedComponent,
 } from './index.js';
 
-describe('@design-guard/mcp-server', () => {
+describe('@madhavsharmaofficial/design-guard-mcp', () => {
   it('auto-fixes LLM-generated component violations via the AST guardrail loop', async () => {
     const mockLlm: LLMProvider = {
       name: 'mock-llm',

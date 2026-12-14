@@ -1,5 +1,5 @@
 {
-  "name": "@design-guard/core",
+  "name": "@madhavsharmaofficial/design-guard-core",
   "version": "0.1.0",
   "type": "module",
   "main": "./dist/index.js",
@@ -17,5 +17,13 @@
   },
   "devDependencies": {
     "@types/node": "^22.13.0"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/madhav669/design-guard.git"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

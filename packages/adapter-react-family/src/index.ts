@@ -2,7 +2,7 @@ import type {
   CheckContext,
   FrameworkAdapter,
   MigrateContext,
-} from '@design-guard/core';
+} from '@madhavsharmaofficial/design-guard-core';
 import { analyzeJsxFamily, migrateJsxFamily } from './jsx-analyzer.js';
 
 const REACT_EXTENSIONS = ['.tsx', '.jsx', '.ts', '.js'] as const;

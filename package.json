@@ -8,7 +8,7 @@
     "apps/*"
   ],
   "scripts": {
-    "build": "npm run build -w @design-guard/core && npm run build -w @design-guard/adapter-react-family -w @design-guard/adapter-svelte -w @design-guard/adapter-vue -w @design-guard/adapter-native && npm run build -w @design-guard/mcp-server && npm run build -w design-guard && npm run build -w @design-guard/dashboard",
+    "build": "npm run build -w @madhavsharmaofficial/design-guard-core && npm run build -w @madhavsharmaofficial/design-guard-adapter-react-family -w @madhavsharmaofficial/design-guard-adapter-svelte -w @madhavsharmaofficial/design-guard-adapter-vue -w @madhavsharmaofficial/design-guard-adapter-native && npm run build -w @madhavsharmaofficial/design-guard-mcp && npm run build -w @madhavsharmaofficial/design-guard && npm run build -w @design-guard/dashboard",
     "test": "npm run test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present"
   },
