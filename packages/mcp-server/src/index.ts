@@ -252,6 +252,7 @@ export function createDesignGuardMcpServer(
     'list_design_tokens',
     'List all approved design tokens (colors, spacing, radii, typography) from the Design Guard registry.',
     {},
+    { readOnlyHint: true, idempotentHint: true },
     async () => ({
       content: [{ type: 'text', text: JSON.stringify(activeConfig.tokens, null, 2) }],
     })
@@ -261,8 +262,12 @@ export function createDesignGuardMcpServer(
     'list_components',
     'List approved Design System components, required/deprecated props, and framework import paths.',
     {
-      framework: z.enum(FRAMEWORK_VALUES).optional(),
+      framework: z
+        .enum(FRAMEWORK_VALUES)
+        .optional()
+        .describe('Optional target UI framework filter (react, nextjs, react-native, svelte, vue, swift, kotlin).'),
     },
+    { readOnlyHint: true, idempotentHint: true },
     async ({ framework }) => {
       const items = framework
         ? activeConfig.components.filter((c) => c.frameworks.includes(framework))
@@ -275,12 +280,18 @@ export function createDesignGuardMcpServer(
 
   server.tool(
     'check_code',
-    'Run Design Guard AST checks (tokens, governance, accessibility, SSR safety) on a code snippet.',
+    'Run Design Guard AST checks (design tokens, component governance, accessibility, SSR safety) on a code snippet.',
     {
-      filePath: z.string(),
-      code: z.string(),
-      framework: z.enum(FRAMEWORK_VALUES).optional(),
+      filePath: z
+        .string()
+        .describe('Virtual or repository-relative file path including extension (e.g. app/page.tsx, Counter.svelte).'),
+      code: z.string().describe('Full source code string to analyze via AST.'),
+      framework: z
+        .enum(FRAMEWORK_VALUES)
+        .optional()
+        .describe('Optional explicit framework override; inferred from filePath and imports when omitted.'),
     },
+    { readOnlyHint: true, idempotentHint: true },
     async ({ filePath, code, framework }) => {
       const result = await engine.checkContent(filePath, code, framework);
       return {
@@ -291,14 +302,15 @@ export function createDesignGuardMcpServer(
 
   server.tool(
     'migrate_code',
-    'Run deterministic AST version migration and token auto-fixes on a code snippet.',
+    'Run deterministic AST version migration and design-token auto-fixes on a code snippet.',
     {
-      filePath: z.string(),
-      code: z.string(),
-      framework: z.enum(FRAMEWORK_VALUES),
-      fromVersion: z.string().optional(),
-      toVersion: z.string().default('latest'),
+      filePath: z.string().describe('File path with extension (e.g. src/Counter.svelte, app/page.tsx).'),
+      code: z.string().describe('Full source code string to migrate.'),
+      framework: z.enum(FRAMEWORK_VALUES).describe('Target UI framework for the migration codemod.'),
+      fromVersion: z.string().optional().describe('Optional source framework version (e.g. "14", "3", "0.74").'),
+      toVersion: z.string().default('latest').describe('Target framework version (e.g. "16", "5", "material3", "latest").'),
     },
+    { readOnlyHint: true, idempotentHint: true },
     async ({ filePath, code, framework, fromVersion, toVersion }) => {
       const result = await engine.migrateContent(
         filePath,
@@ -314,12 +326,13 @@ export function createDesignGuardMcpServer(
 
   server.tool(
     'generate_guarded_component',
-    'Generate a Design-System-compliant component and validate/auto-fix it via AST guardrails.',
+    'Generate a Design-System-compliant UI component and validate/auto-fix it via deterministic AST guardrails.',
     {
-      name: z.string(),
-      framework: z.enum(FRAMEWORK_VALUES),
-      description: z.string(),
+      name: z.string().describe('PascalCase component name (e.g. PricingCard, ActionBanner).'),
+      framework: z.enum(FRAMEWORK_VALUES).describe('Target UI framework (react, nextjs, react-native, svelte, vue, swift, kotlin).'),
+      description: z.string().describe('Short natural-language specification of the component behavior and layout.'),
     },
+    { readOnlyHint: true, idempotentHint: false },
     async ({ name, framework, description }) => {
       const result = await generateGuardedComponent({
         name,
