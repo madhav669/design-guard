@@ -34,7 +34,7 @@ jobs:
           PAYLOAD=$(node -e '
             const diff = process.argv[1];
             console.log(JSON.stringify({
-              model: "gpt-4o-mini",
+              model: "openai/gpt-4o-mini",
               temperature: 0.2,
               messages: [
                 {
@@ -49,10 +49,12 @@ jobs:
             }));
           ' "$DIFF")
 
-          RESPONSE=$(curl -sS -w "\n%{http_code}" -X POST "https://models.inference.ai.azure.com/chat/completions" \
+          RESPONSE=$(curl -sS -w "\n%{http_code}" -X POST "https://models.github.ai/inference/chat/completions" \
+            -H "Accept: application/vnd.github+json" \
             -H "Content-Type: application/json" \
             -H "Authorization: Bearer $GH_TOKEN" \
-            -d "$PAYLOAD")
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            -d "$PAYLOAD" || printf "\n000")
 
           STATUS=$(echo "$RESPONSE" | tail -n1)
           BODY=$(echo "$RESPONSE" | sed "$ d")
