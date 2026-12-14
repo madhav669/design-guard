@@ -31,7 +31,7 @@ In the AI coding era, coding agents and fast-moving teams routinely generate raw
 
 ## Design Guard Studio
 
-Launch the interactive web studio with `npx design-guard ui` to inspect AST diagnostics, preview codemod diffs across all 7 languages, browse your token registry, and test the constrained AI component generator:
+Launch the interactive web studio with `npx @madhavsharmaofficial/design-guard ui` to inspect AST diagnostics, preview codemod diffs across all 7 languages, browse your token registry, and test the constrained AI component generator:
 
 <p align="center">
   <img src="docs/images/studio-preview.jpg" alt="Design Guard Studio — AST Playground, Token Registry, and Constrained AI Generator" width="100%" />
@@ -78,8 +78,8 @@ flowchart LR
 | `@design-guard/adapter-svelte` | [`packages/adapter-svelte`](packages/adapter-svelte) | `svelte/compiler` AST checker and Svelte 5 Runes codemodder |
 | `@design-guard/adapter-vue` | [`packages/adapter-vue`](packages/adapter-vue) | `@vue/compiler-sfc` template/style checker and Vue 3 codemodder |
 | `@design-guard/adapter-native` | [`packages/adapter-native`](packages/adapter-native) | `web-tree-sitter` WASM AST analyzer for SwiftUI & Jetpack Compose |
-| `@design-guard/mcp-server` | [`packages/mcp-server`](packages/mcp-server) | Model Context Protocol stdio server + closed-loop AI component generator |
-| `design-guard` | [`packages/cli`](packages/cli) | CLI entrypoint (`init`, `check`, `migrate`, `mcp`, `ui`) and Studio HTTP server |
+| `@madhavsharmaofficial/design-guard-mcp` | [`packages/mcp-server`](packages/mcp-server) | Model Context Protocol stdio server + closed-loop AI component generator |
+| `@madhavsharmaofficial/design-guard` | [`packages/cli`](packages/cli) | CLI entrypoint (`init`, `check`, `migrate`, `mcp`, `ui`) and Studio HTTP server |
 | `@design-guard/dashboard` | [`apps/dashboard`](apps/dashboard) | Accessible Vite + React 19 Studio UI & multi-framework playground |
 
 ---
@@ -89,25 +89,25 @@ flowchart LR
 ### 1. Initialize & Check a Project
 ```bash
 # Generate design-guard.config.json
-npx design-guard init
+npx @madhavsharmaofficial/design-guard init
 
 # Scan a directory across all 7 frameworks
-npx design-guard check ./src
+npx @madhavsharmaofficial/design-guard check ./src
 
 # JSON output for CI pipelines
-npx design-guard check ./src --json
+npx @madhavsharmaofficial/design-guard check ./src --json
 ```
 
 ### 2. Migrate Between Versions
 ```bash
 # Migrate Next.js 14 -> 16 (SSR safety, async cookies/headers, next/image)
-npx design-guard migrate ./app/dashboard/page.tsx --framework nextjs --from 14 --to 16 --write
+npx @madhavsharmaofficial/design-guard migrate ./app/dashboard/page.tsx --framework nextjs --from 14 --to 16 --write
 
 # Migrate Svelte 3/4 -> Svelte 5 Runes
-npx design-guard migrate ./src/Counter.svelte --framework svelte --from 3 --to 5 --write
+npx @madhavsharmaofficial/design-guard migrate ./src/Counter.svelte --framework svelte --from 3 --to 5 --write
 
 # Migrate Jetpack Compose Material 2 -> Material 3
-npx design-guard migrate ./app/CardScreen.kt --framework kotlin --to material3 --write
+npx @madhavsharmaofficial/design-guard migrate ./app/CardScreen.kt --framework kotlin --to material3 --write
 ```
 
 ### 3. Connect to AI Coding Agents (MCP)
@@ -118,7 +118,7 @@ Add `design-guard` to your Cursor, Claude, or Antigravity MCP config:
   "mcpServers": {
     "design-guard": {
       "command": "npx",
-      "args": ["design-guard", "mcp"]
+      "args": ["-y", "@madhavsharmaofficial/design-guard-mcp"]
     }
   }
 }
@@ -128,7 +128,7 @@ Available MCP tools: `list_design_tokens`, `list_components`, `check_code`, `mig
 
 ### 4. Launch the Interactive Studio
 ```bash
-npx design-guard ui --port 4310
+npx @madhavsharmaofficial/design-guard ui --port 4310
 ```
 
 ---

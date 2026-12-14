@@ -1,7 +1,10 @@
 {
   "name": "@madhavsharmaofficial/design-guard-mcp",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "type": "module",
+  "bin": {
+    "design-guard-mcp": "./dist/bin.js"
+  },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
