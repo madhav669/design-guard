@@ -252,6 +252,21 @@ export function analyzeJsxFamily(
         });
       }
 
+      if (tagName === 'a' && getAttributeStringValue(el, 'target') === '_blank') {
+        const rel = getAttributeStringValue(el, 'rel') ?? '';
+        if (!rel.includes('noopener')) {
+          diagnostics.push({
+            ruleId: 'security/no-target-blank-without-noopener',
+            category: 'accessibility',
+            severity: 'warning',
+            framework,
+            filePath,
+            message: 'External <a target="_blank"> should include rel="noopener noreferrer".',
+            span: offsetToSpan(content, tagStart, tagEnd),
+          });
+        }
+      }
+
       // Next.js specific element checks
       if (framework === 'nextjs') {
         if (tagName === 'img') {

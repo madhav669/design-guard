@@ -34,7 +34,34 @@ function walkVueTemplate(node: VueTemplateNode | undefined, visit: (n: VueTempla
 function analyzeVue(ctx: CheckContext): Diagnostic[] {
   const { filePath, content, config } = ctx;
   const diagnostics: Diagnostic[] = [];
-  const { descriptor } = parse(content, { filename: filePath });
+  let descriptor: ReturnType<typeof parse>['descriptor'];
+  try {
+    const parsed = parse(content, { filename: filePath });
+    if (parsed.errors.length > 0) {
+      diagnostics.push({
+        ruleId: 'vue/parse-error',
+        category: 'migration',
+        severity: 'error',
+        framework: 'vue',
+        filePath,
+        message: `Vue SFC parse error: ${parsed.errors[0].message}`,
+        span: { start: 0, end: 0, line: 1, column: 1 },
+      });
+      return diagnostics;
+    }
+    descriptor = parsed.descriptor;
+  } catch (err) {
+    diagnostics.push({
+      ruleId: 'vue/parse-error',
+      category: 'migration',
+      severity: 'error',
+      framework: 'vue',
+      filePath,
+      message: `Vue SFC parse error: ${err instanceof Error ? err.message : String(err)}`,
+      span: { start: 0, end: 0, line: 1, column: 1 },
+    });
+    return diagnostics;
+  }
 
   // 1. Walk <template> AST
   if (descriptor.template?.ast) {

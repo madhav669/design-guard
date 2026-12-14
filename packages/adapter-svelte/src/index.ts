@@ -47,11 +47,25 @@ function analyzeSvelte(ctx: CheckContext): Diagnostic[] {
   const { filePath, content, config } = ctx;
   const diagnostics: Diagnostic[] = [];
 
-  const ast = parse(content, { modern: true }) as unknown as {
+  let ast: {
     fragment?: AstNodeLike;
     instance?: { start: number; end: number; content?: { start: number; end: number; body?: unknown[] } };
     css?: { start: number; end: number; content?: { start: number; end: number } };
   };
+  try {
+    ast = parse(content, { modern: true }) as unknown as typeof ast;
+  } catch (err) {
+    diagnostics.push({
+      ruleId: 'svelte/parse-error',
+      category: 'migration',
+      severity: 'error',
+      framework: 'svelte',
+      filePath,
+      message: `Svelte parse error: ${err instanceof Error ? err.message : String(err)}`,
+      span: { start: 0, end: 0, line: 1, column: 1 },
+    });
+    return diagnostics;
+  }
 
   // 1. Walk template AST
   walkSvelteNodes(ast.fragment, (node) => {
@@ -146,14 +160,19 @@ function analyzeSvelte(ctx: CheckContext): Diagnostic[] {
     const scriptStart = ast.instance.content.start;
     const scriptText = content.slice(scriptStart, ast.instance.content.end);
 
-    const exportLetRe = /\bexport\s+let\s+([A-Za-z_$][\w$]*)(?:\s*=\s*([^;\n]+))?\s*;?/g;
+    const exportLetRe =
+      /\bexport\s+let\s+([A-Za-z_$][\w$]*)(?:\s*:\s*([^=;\n]+))?(?:\s*=\s*([^;\n]+))?\s*;?/g;
     let expMatch: RegExpExecArray | null;
     while ((expMatch = exportLetRe.exec(scriptText)) !== null) {
       const absStart = scriptStart + expMatch.index;
       const absEnd = absStart + expMatch[0].length;
       const propName = expMatch[1];
-      const defaultVal = expMatch[2]?.trim();
+      const tsType = expMatch[2]?.trim();
+      const defaultVal = expMatch[3]?.trim();
       const binding = defaultVal ? `${propName} = ${defaultVal}` : propName;
+      const replacement = tsType
+        ? `let { ${binding} }: { ${propName}${defaultVal ? '?' : ''}: ${tsType} } = $props();`
+        : `let { ${binding} } = $props();`;
       diagnostics.push({
         ruleId: 'svelte/no-legacy-export-let',
         category: 'migration',
@@ -165,7 +184,7 @@ function analyzeSvelte(ctx: CheckContext): Diagnostic[] {
         fix: {
           start: absStart,
           end: absEnd,
-          replacement: `let { ${binding} } = $props();`,
+          replacement,
           description: `Migrate export let ${propName} -> $props() rune`,
         },
       });

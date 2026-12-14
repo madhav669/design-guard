@@ -46,6 +46,24 @@ export function Card() {
     assert.ok(!mig.updatedContent.includes('isDisabled'));
     assert.ok(mig.updatedContent.includes('var(--dg-color-primary-500)'));
   });
+
+  it('flags target=_blank without rel=noopener and allows decorative img alt=""', async () => {
+    const engine = createEngine();
+    const code = `
+export function Links() {
+  return (
+    <div>
+      <img src="/bg.png" alt="" />
+      <a href="https://example.com" target="_blank">External</a>
+    </div>
+  );
+}`;
+    const res = await engine.checkContent('Links.tsx', code, 'react');
+    assert.ok(res);
+    const ids = res.diagnostics.map((d) => d.ruleId);
+    assert.ok(!ids.includes('a11y/img-alt'));
+    assert.ok(ids.includes('security/no-target-blank-without-noopener'));
+  });
 });
 
 describe('NextjsAdapter', () => {

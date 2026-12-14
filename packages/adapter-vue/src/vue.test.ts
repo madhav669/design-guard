@@ -38,4 +38,11 @@ div {
     assert.ok(mig.updatedContent.includes('v-model:title="pageTitle"'));
     assert.ok(mig.updatedContent.includes('var(--dg-color-primary-500)'));
   });
+
+  it('returns structured vue/parse-error on malformed SFC instead of throwing', async () => {
+    const engine = new DesignGuardEngine().registerAdapter(VueAdapter);
+    const broken = await engine.checkContent('Broken.vue', '<template><div>unclosed</template>');
+    assert.ok(broken);
+    assert.ok(broken.diagnostics.some((d) => d.ruleId === 'vue/parse-error'));
+  });
 });
