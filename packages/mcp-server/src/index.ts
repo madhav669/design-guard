@@ -250,7 +250,7 @@ export function createDesignGuardMcpServer(
 
   server.tool(
     'list_design_tokens',
-    'List all approved design tokens (colors, spacing, radii, typography) from the Design Guard registry.',
+    'Read-only lookup that returns the approved design tokens (colors, spacing, radii, typography) as JSON from the Design Guard registry without modifying any files. Use this before writing or generating UI to discover valid token names; use list_components to inspect component APIs or check_code to validate existing code.',
     {},
     { readOnlyHint: true, idempotentHint: true },
     async () => ({
@@ -260,7 +260,7 @@ export function createDesignGuardMcpServer(
 
   server.tool(
     'list_components',
-    'List approved Design System components, required/deprecated props, and framework import paths.',
+    'Read-only lookup that returns a JSON array of approved Design System components (name, importPath, frameworks, requiredProps, deprecatedProps) without modifying files. Filter by framework when targeting a specific stack; use list_design_tokens for styling tokens and check_code to audit existing source code.',
     {
       framework: z
         .enum(FRAMEWORK_VALUES)
@@ -280,7 +280,7 @@ export function createDesignGuardMcpServer(
 
   server.tool(
     'check_code',
-    'Run Design Guard AST checks (design tokens, component governance, accessibility, SSR safety) on a code snippet.',
+    'Read-only static AST analyzer that inspects a code snippet for design-token violations, component governance, accessibility, and SSR safety without modifying files on disk. Returns JSON { filePath, framework, diagnostics[] } with ruleId, severity, line, column, and fix hints. Use this for auditing/linting; use migrate_code to apply deterministic codemods or generate_guarded_component to scaffold new components.',
     {
       filePath: z
         .string()
@@ -302,7 +302,7 @@ export function createDesignGuardMcpServer(
 
   server.tool(
     'migrate_code',
-    'Run deterministic AST version migration and design-token auto-fixes on a code snippet.',
+    'Read-only in-memory codemod transformer that applies deterministic AST framework-version migrations (e.g. Svelte 3->5, Next.js 14->16) and design-token auto-fixes without writing to disk. Returns JSON { filePath, framework, migratedCode, appliedMigrations[], diagnostics[] }. Use this to transform existing legacy code; use check_code for diagnostics-only audits or generate_guarded_component to create new components.',
     {
       filePath: z.string().describe('File path with extension (e.g. src/Counter.svelte, app/page.tsx).'),
       code: z.string().describe('Full source code string to migrate.'),
@@ -326,7 +326,7 @@ export function createDesignGuardMcpServer(
 
   server.tool(
     'generate_guarded_component',
-    'Generate a Design-System-compliant UI component and validate/auto-fix it via deterministic AST guardrails.',
+    'Read-only in-memory generator that produces a Design-System-compliant UI component from a natural-language specification and validates/auto-fixes it with deterministic AST guardrails without writing to disk. Returns JSON { code, framework, diagnostics[], passed }. Use this when scaffolding new components; use check_code to audit existing files or migrate_code to upgrade legacy files.',
     {
       name: z.string().describe('PascalCase component name (e.g. PricingCard, ActionBanner).'),
       framework: z.enum(FRAMEWORK_VALUES).describe('Target UI framework (react, nextjs, react-native, svelte, vue, swift, kotlin).'),
