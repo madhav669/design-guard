@@ -1,0 +1,23 @@
+# design-guard
+
+> Multi-framework AI-era Design System Governance, Deterministic AST Codemod CLI, MCP Registry Server, and Interactive Studio.
+
+## Supported Frameworks
+- React (`ts-morph`)
+- Next.js 14–16+ (`ts-morph`, SSR/RSC browser-global guards, `await cookies()`/`headers()`, `next/image`)
+- React Native 0.74–0.84+ (`ts-morph`, `accessibilityLabel`, `AsyncStorage` migration)
+- Svelte 3–5+ (`svelte/compiler`, `$props()` & `$derived()` Runes migration)
+- Vue 2–3+ (`@vue/compiler-sfc`, `v-for :key`, `.sync` -> `v-model:`)
+- Swift / SwiftUI (`web-tree-sitter`, `.foregroundColor` -> `.foregroundStyle`)
+- Kotlin / Jetpack Compose (`web-tree-sitter`, Material 2 -> Material 3)
+
+## CLI & MCP Usage
+- `npx design-guard init`
+- `npx design-guard check ./src`
+- `npx design-guard migrate ./app/page.tsx --framework nextjs --from 14 --to 16 --write`
+- `npx design-guard mcp`
+- `npx design-guard ui --port 4310`
+
+## Links
+- GitHub: https://github.com/madhav669/design-guard
+- License: MIT
