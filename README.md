@@ -12,6 +12,7 @@
   <a href="https://github.com/madhav669/design-guard/actions/workflows/ci.yml"><img src="https://github.com/madhav669/design-guard/actions/workflows/ci.yml/badge.svg" alt="CI Status" /></a>
   <a href="https://github.com/madhav669/design-guard/releases"><img src="https://img.shields.io/github/v/release/madhav669/design-guard?include_prereleases&color=2563eb" alt="Release" /></a>
   <a href="https://glama.ai/mcp/servers/madhav669/design-guard"><img src="https://glama.ai/mcp/servers/madhav669/design-guard/badges/score.svg" alt="madhav669/design-guard MCP server" /></a>
+  <a href="https://mcpservers.org/servers/madhav669/design-guard"><img src="https://mcpservers.org/badge.svg" alt="Listed on mcpservers.org" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/node-%3E%3D22-339933.svg" alt="Node 22+" />
 </p>
