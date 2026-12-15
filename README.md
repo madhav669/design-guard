@@ -134,6 +134,13 @@ npx @madhavsharmaofficial/design-guard ui --port 4310
 
 ---
 
+## Ecosystem & Directories
+
+- **HOL Guard:** Available as an opt-in MCP server (`mcp.design-guard`) in [hashgraph-online/hol-guard](https://github.com/hashgraph-online/hol-guard) ([PR #10121](https://github.com/hashgraph-online/hol-guard/pull/10121)) — [Extension Studio](https://hol.org/guard/extension-studio?claim=mcp.design-guard&source_surface=github_claim_notice).
+- **Glama MCP Directory:** [madhav669/design-guard](https://glama.ai/mcp/servers/madhav669/design-guard)
+- **mcpservers.org:** [madhav669/design-guard](https://mcpservers.org/servers/madhav669/design-guard)
+- **npm:** [`@madhavsharmaofficial/design-guard`](https://www.npmjs.com/package/@madhavsharmaofficial/design-guard) & [`@madhavsharmaofficial/design-guard-mcp`](https://www.npmjs.com/package/@madhavsharmaofficial/design-guard-mcp)
+
 ## Development & Verification
 
 ```bash
