@@ -104,8 +104,19 @@ function getAttributeStringValue(el: JsxElementLike, name: string): string | nul
       const jsxAttr = attr as JsxAttribute;
       if (getAttributeName(jsxAttr) === name) {
         const init = jsxAttr.getInitializer();
-        if (init && init.getKind() === SyntaxKind.StringLiteral) {
+        if (!init) continue;
+        if (init.getKind() === SyntaxKind.StringLiteral) {
           return init.getText().slice(1, -1);
+        }
+        if (init.getKind() === SyntaxKind.JsxExpression) {
+          const expr = init.asKindOrThrow(SyntaxKind.JsxExpression).getExpression();
+          if (
+            expr &&
+            (expr.getKind() === SyntaxKind.StringLiteral ||
+              expr.getKind() === SyntaxKind.NoSubstitutionTemplateLiteral)
+          ) {
+            return expr.getText().slice(1, -1);
+          }
         }
       }
     }
@@ -142,6 +153,16 @@ export function analyzeJsxFamily(
     TextInput: 'Input',
   };
 
+  const aliasToComponentName = new Map<string, string>();
+  for (const imp of sourceFile.getImportDeclarations()) {
+    for (const named of imp.getNamedImports()) {
+      const alias = named.getAliasNode()?.getText();
+      if (alias) {
+        aliasToComponentName.set(alias, named.getName());
+      }
+    }
+  }
+
   for (const el of elements) {
     const tagNode = el.getTagNameNode();
     const tagName = tagNode.getText();
@@ -177,7 +198,8 @@ export function analyzeJsxFamily(
     }
 
     // 2. Deprecated DS props
-    const dsComp = findComponentByName(tagName, framework, config.components);
+    const canonicalTagName = aliasToComponentName.get(tagName) ?? tagName;
+    const dsComp = findComponentByName(canonicalTagName, framework, config.components);
     if (dsComp) {
       const allowedSet = dsComp.allowedProps
         ? new Set([

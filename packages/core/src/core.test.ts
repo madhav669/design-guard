@@ -228,4 +228,57 @@ describe('@madhavsharmaofficial/design-guard-core config and engine', () => {
       await rm(dir, { recursive: true, force: true });
     }
   });
+
+  it('handles 4/8-digit hex colors, null tokens, rem/em spacing, multi-dir discovery, and unreadable files', async () => {
+    const { chmod, mkdir } = await import('node:fs/promises');
+    const { normalizeHexColor, matchColorToken, matchSpacingToken } = await import('./tokens.js');
+    const { discoverProjectDesignSystem } = await import('./discovery.js');
+    const { loadConfig, CONFIG_FILENAME } = await import('./config.js');
+
+    assert.equal(normalizeHexColor('#ffffff00'), '#ffffff00');
+    assert.equal(normalizeHexColor('#3b82f6ff'), '#3b82f6');
+    assert.equal(normalizeHexColor('#fff8'), '#ffffff88');
+    assert.equal(matchColorToken('#3b82f6', null), null);
+    assert.equal(matchSpacingToken('2.0rem', { colors: {}, spacing: { lg: '2rem' }, radii: {}, typography: {} }), 'lg');
+    assert.equal(matchSpacingToken('2px', { colors: {}, spacing: { lg: '2rem' }, radii: {}, typography: {} }), null);
+
+    const dir = await mkdtemp(join(tmpdir(), 'dg-resilience-'));
+    try {
+      await writeFile(join(dir, CONFIG_FILENAME), 'null', 'utf8');
+      await assert.rejects(() => loadConfig(dir), /expected a JSON object/);
+
+      await writeFile(join(dir, 'app.css'), ':root { --color-a: #111111 --color-b: #222222; }', 'utf8');
+      await mkdir(join(dir, 'components'), { recursive: true });
+      await mkdir(join(dir, 'src', 'ui'), { recursive: true });
+      await writeFile(join(dir, 'components', 'Hero.tsx'), 'export function Hero() {}', 'utf8');
+      await writeFile(join(dir, 'src', 'ui', 'Pill.tsx'), 'export function Pill() {}', 'utf8');
+      const disc = await discoverProjectDesignSystem(dir);
+      assert.equal(disc.tokens.colors?.['a'], '#111111');
+      assert.equal(disc.tokens.colors?.['b'], '#222222');
+      assert.ok(disc.components.some((c) => c.name === 'Hero'));
+      assert.ok(disc.components.some((c) => c.name === 'Pill'));
+
+      await writeFile(join(dir, 'Locked.tsx'), 'export const X = 1;', 'utf8');
+      await chmod(join(dir, 'Locked.tsx'), 0o000);
+      const engine = new DesignGuardEngine().registerAdapter({
+        id: 'react',
+        displayName: 'React',
+        extensions: ['.tsx'],
+        supports: (p) => p.endsWith('.tsx'),
+        async check() {
+          return [];
+        },
+        async migrate() {
+          return { patches: [], diagnostics: [], usedLlmFallback: false };
+        },
+      });
+      const res = await engine.checkDirectory(dir);
+      const lockedRes = res.find((r) => r.filePath.endsWith('Locked.tsx'));
+      assert.ok(lockedRes);
+      assert.equal(lockedRes.diagnostics[0]?.ruleId, 'core/file-read-error');
+    } finally {
+      await chmod(join(dir, 'Locked.tsx'), 0o644).catch(() => {});
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
 });

@@ -161,6 +161,25 @@ export function SaveBtn() {
     assert.equal(second.appliedPatches.length, 0);
     assert.equal(second.updatedContent, first.updatedContent);
   });
+
+  it('catches template-literal target="_blank" and checks aliased DS component imports', async () => {
+    const engine = createEngine();
+    const code = `
+import { Button as DSButton } from '@ds/ui';
+export function Tricky() {
+  return (
+    <div>
+      <a href="https://example.com" target={\`_blank\`}>Ext</a>
+      <DSButton isDisabled variant="primary">Save</DSButton>
+    </div>
+  );
+}`;
+    const res = await engine.checkContent('Tricky.tsx', code, 'react');
+    assert.ok(res);
+    const ids = res.diagnostics.map((d) => d.ruleId);
+    assert.ok(ids.includes('security/no-target-blank-without-noopener'));
+    assert.ok(ids.includes('ds/deprecated-prop'));
+  });
 });
 
 describe('NextjsAdapter', () => {

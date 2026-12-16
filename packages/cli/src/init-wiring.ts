@@ -49,7 +49,11 @@ async function mergeJsonFile(
   let current: Record<string, unknown> = {};
   if (existsSync(filePath)) {
     try {
-      current = JSON.parse(await readFile(filePath, 'utf8')) as Record<string, unknown>;
+      const parsed = JSON.parse(await readFile(filePath, 'utf8')) as unknown;
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        return false;
+      }
+      current = parsed as Record<string, unknown>;
     } catch {
       return false;
     }
@@ -114,9 +118,16 @@ export async function runSeamlessInit(
     const hookPath = join(gitHooksDir, 'pre-commit');
     const existing = existsSync(hookPath) ? await readFile(hookPath, 'utf8') : '#!/bin/sh\nset -e\n';
     if (!existing.includes(PRE_COMMIT_MARKER)) {
-      const nextHook = existing.endsWith('\n')
-        ? `${existing}\n${PRE_COMMIT_SNIPPET}`
-        : `${existing}\n\n${PRE_COMMIT_SNIPPET}`;
+      const trailingExitMatch = existing.match(/(\r?\n[ \t]*exit[ \t]+0[ \t]*\r?\n?)$/);
+      let nextHook: string;
+      if (trailingExitMatch && trailingExitMatch.index !== undefined) {
+        const before = existing.slice(0, trailingExitMatch.index);
+        nextHook = `${before}\n${PRE_COMMIT_SNIPPET}${trailingExitMatch[1]}`;
+      } else {
+        nextHook = existing.endsWith('\n')
+          ? `${existing}\n${PRE_COMMIT_SNIPPET}`
+          : `${existing}\n\n${PRE_COMMIT_SNIPPET}`;
+      }
       await writeFile(hookPath, nextHook, 'utf8');
       await chmod(hookPath, 0o755);
       updatedFiles.push(hookPath);

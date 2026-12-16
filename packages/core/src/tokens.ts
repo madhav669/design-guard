@@ -100,7 +100,7 @@ export const DEFAULT_COMPONENTS: ComponentSpec[] = [
 ];
 
 /**
- * Normalizes a hex color (e.g. #fff -> #ffffff, uppercase -> lowercase).
+ * Normalizes a hex color (#fff -> #ffffff, #fff8 -> #ffffff88, #ffffff -> lowercase, #ffffffff -> #ffffff).
  */
 export function normalizeHexColor(value: string): string | null {
   const trimmed = value.trim().toLowerCase();
@@ -113,6 +113,16 @@ export function normalizeHexColor(value: string): string | null {
     const b = trimmed[3];
     return `#${r}${r}${g}${g}${b}${b}`;
   }
+  if (/^#[0-9a-f]{4}$/.test(trimmed)) {
+    const r = trimmed[1]!;
+    const g = trimmed[2]!;
+    const b = trimmed[3]!;
+    const a = trimmed[4]!;
+    return a === 'f' ? `#${r}${r}${g}${g}${b}${b}` : `#${r}${r}${g}${g}${b}${b}${a}${a}`;
+  }
+  if (/^#[0-9a-f]{8}$/.test(trimmed)) {
+    return trimmed.endsWith('ff') ? trimmed.slice(0, 7) : trimmed;
+  }
   return null;
 }
 
@@ -121,12 +131,14 @@ export function normalizeHexColor(value: string): string | null {
  */
 export function matchColorToken(
   rawColor: string,
-  tokens: DesignTokens
+  tokens?: DesignTokens | null
 ): string | null {
+  if (!tokens?.colors || typeof tokens.colors !== 'object') return null;
   const normalized = normalizeHexColor(rawColor);
   if (!normalized) return null;
 
   for (const [tokenName, tokenValue] of Object.entries(tokens.colors)) {
+    if (typeof tokenValue !== 'string') continue;
     if (normalizeHexColor(tokenValue) === normalized) {
       return tokenName;
     }
@@ -135,18 +147,32 @@ export function matchColorToken(
 }
 
 /**
- * Looks up a matching spacing token name for a raw CSS pixel/dp/pt value.
+ * Looks up a matching spacing token name for a raw CSS px/dp/pt/rem/em value.
  */
 export function matchSpacingToken(
   rawValue: string,
-  tokens: DesignTokens
+  tokens?: DesignTokens | null
 ): string | null {
+  if (!tokens?.spacing || typeof tokens.spacing !== 'object') return null;
   const trimmed = rawValue.trim().toLowerCase();
-  const numericOnly = trimmed.replace(/\.?(px|dp|pt)$/, '');
+  const unitMatch = trimmed.match(/^([+-]?(?:\d+\.?\d*|\.\d+))(px|dp|pt|rem|em)?$/);
 
   for (const [tokenName, tokenValue] of Object.entries(tokens.spacing)) {
-    const tokenNumeric = tokenValue.trim().toLowerCase().replace(/\.?(px|dp|pt)$/, '');
-    if (trimmed === tokenValue.toLowerCase() || numericOnly === tokenNumeric) {
+    if (typeof tokenValue !== 'string') continue;
+    const tokenTrimmed = tokenValue.trim().toLowerCase();
+    if (trimmed === tokenTrimmed) {
+      return tokenName;
+    }
+    const tokenUnitMatch = tokenTrimmed.match(/^([+-]?(?:\d+\.?\d*|\.\d+))(px|dp|pt|rem|em)?$/);
+    if (!unitMatch || !tokenUnitMatch) continue;
+    const rawNum = Number(unitMatch[1]);
+    const tokenNum = Number(tokenUnitMatch[1]);
+    if (Number.isNaN(rawNum) || Number.isNaN(tokenNum) || rawNum !== tokenNum) continue;
+
+    const rawUnit = unitMatch[2] ?? '';
+    const tokenUnit = tokenUnitMatch[2] ?? '';
+    const absUnits = new Set(['', 'px', 'dp', 'pt']);
+    if (rawUnit === tokenUnit || (absUnits.has(rawUnit) && absUnits.has(tokenUnit))) {
       return tokenName;
     }
   }

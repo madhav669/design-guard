@@ -128,7 +128,7 @@ function analyzeVue(ctx: CheckContext): Diagnostic[] {
         if (prop.name === 'bind' && hasSync && prop.arg?.content) {
           const propName = prop.arg.content;
           const propText = content.slice(prop.loc.start.offset, prop.loc.end.offset);
-          const rhsMatch = propText.match(/=\s*(['"][^'"]*['"])/);
+          const rhsMatch = propText.match(/=\s*("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/);
           const rhs = rhsMatch ? rhsMatch[1] : '""';
           diagnostics.push({
             ruleId: 'vue/no-deprecated-sync-modifier',

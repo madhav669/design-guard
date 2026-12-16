@@ -2,6 +2,16 @@
 
 All notable changes to **design-guard** are documented in this file.
 
+## [0.2.1] - 2026-12-16
+
+### Fixed
+- **CLI & Dashboard Server:** Positional file args after value flags (`--framework`, `--from`, `--to`, `--port`, `--preset`) no longer confuse flag values for paths; static asset serving enforces `realpathSync` symlink containment.
+- **Seamless Init:** Guarded JSON merging against `null` / primitive JSON files, and inserted pre-commit hook snippet before any trailing `exit 0`.
+- **Vue `.sync` Codemod:** Fixed regex truncation when expressions contain nested single/double quotes (e.g., `:title.sync="fn('arg')"`).
+- **React Adapter:** Added `NoSubstitutionTemplateLiteral` support in JSX attributes (catching ``target={`_blank`}``) and resolved named import aliases (`import { Button as DSButton }`).
+- **MCP Generator:** Sanitized starter template identifiers/JSDoc comments, framed untrusted specs in `<component-spec>` XML tags, and extracted prose-wrapped fenced LLM responses.
+- **LSP & Core Resilience:** Added defensive incremental `range` application in `didChange`, `chmod`/`readFile` per-file error recovery in `checkDirectory`, `4/8`-digit alpha hex colors, `rem`/`em` spacing units, `null`-safe token matching, single-line CSS var parsing, and `components/` / `src/ui/` auto-discovery.
+
 ## [0.2.0] - 2026-12-16
 
 ### Added

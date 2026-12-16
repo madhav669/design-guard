@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { runCli, startUiServer } from './index.js';
@@ -266,6 +266,88 @@ describe('design-guard CLI', () => {
       };
       assert.equal(cfg.preset, 'mui');
       assert.equal(cfg.components[0]?.importPath?.react, '@mui/material');
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('handles flags before positional paths, null package.json, exit-0 pre-commit hooks, and incremental LSP changes', async () => {
+    const { PassThrough } = await import('node:stream');
+    const { pathToFileURL } = await import('node:url');
+    const { runSeamlessInit } = await import('./init-wiring.js');
+    const { startLspServer } = await import('./lsp.js');
+    const dir = await mkdtemp(join(tmpdir(), 'dg-cli-fixes-'));
+    try {
+      // 1. --framework before positional arg on check & migrate
+      await writeFile(join(dir, 'App.tsx'), 'export const App = () => <div />;', 'utf8');
+      const checkCode = await runCli(['check', '--framework', 'react', 'App.tsx'], dir);
+      assert.equal(checkCode, 0);
+
+      // 2. package.json: null should not throw; hook with trailing exit 0 must still execute design-guard check
+      await writeFile(join(dir, 'package.json'), 'null', 'utf8');
+      await mkdir(join(dir, '.git', 'hooks'), { recursive: true });
+      const hookPath = join(dir, '.git', 'hooks', 'pre-commit');
+      await writeFile(hookPath, '#!/bin/sh\necho "ran_existing"\nexit 0\n', 'utf8');
+      await runSeamlessInit(dir, { skipMcp: true, skipCi: true });
+      const hookText = await readFile(hookPath, 'utf8');
+      assert.ok(hookText.indexOf('design-guard') < hookText.indexOf('exit 0'));
+
+      // 3. Incremental LSP didChange updates the document sequentially
+      const input = new PassThrough();
+      const output = new PassThrough();
+      const received: Array<Record<string, unknown>> = [];
+      let outBuf = Buffer.alloc(0);
+      output.on('data', (chunk: Buffer) => {
+        outBuf = Buffer.concat([outBuf, chunk]);
+        while (true) {
+          const end = outBuf.indexOf('\r\n\r\n');
+          if (end === -1) break;
+          const m = /Content-Length:\s*(\d+)/i.exec(outBuf.subarray(0, end).toString('ascii'));
+          if (!m) break;
+          const len = Number.parseInt(m[1]!, 10);
+          if (outBuf.length < end + 4 + len) break;
+          received.push(JSON.parse(outBuf.subarray(end + 4, end + 4 + len).toString('utf8')) as Record<string, unknown>);
+          outBuf = outBuf.subarray(end + 4 + len);
+        }
+      });
+      const sendLsp = (payload: Record<string, unknown>): void => {
+        const json = JSON.stringify(payload);
+        input.write(`Content-Length: ${Buffer.byteLength(json, 'utf8')}\r\n\r\n${json}`);
+      };
+      const srv = await startLspServer(dir, { input, output });
+      try {
+        const uri = pathToFileURL(join(dir, 'App.tsx')).toString();
+        sendLsp({
+          jsonrpc: '2.0',
+          method: 'textDocument/didOpen',
+          params: { textDocument: { uri, version: 1, text: 'export const A = () => <div />;' } },
+        });
+        sendLsp({
+          jsonrpc: '2.0',
+          method: 'textDocument/didChange',
+          params: {
+            textDocument: { uri, version: 2 },
+            contentChanges: [
+              {
+                range: { start: { line: 0, character: 23 }, end: { line: 0, character: 30 } },
+                text: '<button>Hi</button>;',
+              },
+            ],
+          },
+        });
+        const deadline = Date.now() + 3000;
+        while (
+          Date.now() < deadline &&
+          received.filter((m) => m.method === 'textDocument/publishDiagnostics').length < 2
+        ) {
+          await new Promise((r) => setTimeout(r, 20));
+        }
+        const diagsList = received.filter((m) => m.method === 'textDocument/publishDiagnostics');
+        const secondPub = diagsList[1] as { params: { diagnostics: Array<{ code: string }> } };
+        assert.ok(secondPub.params.diagnostics.some((d) => d.code === 'ds/no-raw-element'));
+      } finally {
+        srv.close();
+      }
     } finally {
       await rm(dir, { recursive: true, force: true });
     }

@@ -109,10 +109,29 @@ export class DesignGuardEngine {
     const results: FileCheckResult[] = [];
 
     for (const filePath of files) {
-      const content = await readFile(filePath, 'utf8');
-      const result = await this.checkContent(filePath, content, framework);
-      if (result) {
-        results.push(result);
+      try {
+        const content = await readFile(filePath, 'utf8');
+        const result = await this.checkContent(filePath, content, framework);
+        if (result) {
+          results.push(result);
+        }
+      } catch (err) {
+        const adapter = this.resolveAdapter(filePath, undefined, framework);
+        results.push({
+          filePath,
+          framework: adapter?.id ?? framework ?? 'react',
+          diagnostics: [
+            {
+              ruleId: 'core/file-read-error',
+              category: 'component-governance',
+              severity: 'warning',
+              framework: adapter?.id ?? framework ?? 'react',
+              filePath,
+              message: `Skipped unreadable file: ${err instanceof Error ? err.message : String(err)}`,
+              span: { start: 0, end: 0, line: 1, column: 1 },
+            },
+          ],
+        });
       }
     }
     return results;

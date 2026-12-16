@@ -33,21 +33,29 @@ export async function loadConfig(rootDir: string): Promise<DesignGuardConfig> {
   }
 
   const raw = await readFile(configPath, 'utf8');
-  const parsed = JSON.parse(raw) as Partial<DesignGuardConfig>;
+  const parsedRaw = JSON.parse(raw) as unknown;
+  if (!parsedRaw || typeof parsedRaw !== 'object' || Array.isArray(parsedRaw)) {
+    throw new Error(`Invalid ${CONFIG_FILENAME} at ${configPath}: expected a JSON object`);
+  }
+  const parsed = parsedRaw as Partial<DesignGuardConfig>;
   const defaults = createDefaultConfig(parsed.preset ?? 'default');
+  const parsedTokens = parsed.tokens && typeof parsed.tokens === 'object' ? parsed.tokens : undefined;
 
   return {
     ...(parsed.preset ? { preset: parsed.preset } : {}),
     tokens: {
-      colors: { ...defaults.tokens.colors, ...(parsed.tokens?.colors ?? {}) },
-      spacing: { ...defaults.tokens.spacing, ...(parsed.tokens?.spacing ?? {}) },
-      radii: { ...defaults.tokens.radii, ...(parsed.tokens?.radii ?? {}) },
-      typography: { ...defaults.tokens.typography, ...(parsed.tokens?.typography ?? {}) },
+      colors: { ...defaults.tokens.colors, ...(parsedTokens?.colors ?? {}) },
+      spacing: { ...defaults.tokens.spacing, ...(parsedTokens?.spacing ?? {}) },
+      radii: { ...defaults.tokens.radii, ...(parsedTokens?.radii ?? {}) },
+      typography: { ...defaults.tokens.typography, ...(parsedTokens?.typography ?? {}) },
     },
-    components: parsed.components ?? defaults.components,
-    disabledRules: parsed.disabledRules ?? defaults.disabledRules,
-    severityOverrides: parsed.severityOverrides ?? defaults.severityOverrides,
-    ignorePaths: parsed.ignorePaths ?? defaults.ignorePaths,
+    components: Array.isArray(parsed.components) ? parsed.components : defaults.components,
+    disabledRules: Array.isArray(parsed.disabledRules) ? parsed.disabledRules : defaults.disabledRules,
+    severityOverrides:
+      parsed.severityOverrides && typeof parsed.severityOverrides === 'object' && !Array.isArray(parsed.severityOverrides)
+        ? parsed.severityOverrides
+        : defaults.severityOverrides,
+    ignorePaths: Array.isArray(parsed.ignorePaths) ? parsed.ignorePaths : defaults.ignorePaths,
   };
 }
 

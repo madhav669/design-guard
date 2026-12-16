@@ -1,6 +1,6 @@
 import { createServer } from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
-import { existsSync, statSync } from 'node:fs';
+import { existsSync, realpathSync, statSync } from 'node:fs';
 import { extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -27,10 +27,25 @@ const MIME_TYPES: Record<string, string> = {
   '.svg': 'image/svg+xml',
 };
 
+const VALUE_FLAGS = new Set(['--framework', '--from', '--to', '--port', '--preset']);
+
 function parseFlag(args: string[], flag: string): string | undefined {
   const idx = args.indexOf(flag);
   if (idx !== -1 && idx + 1 < args.length) {
     return args[idx + 1];
+  }
+  return undefined;
+}
+
+function findPositionalArg(args: string[]): string | undefined {
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i]!;
+    if (VALUE_FLAGS.has(arg)) {
+      i += 1; // skip flag value
+      continue;
+    }
+    if (arg.startsWith('-')) continue;
+    return arg;
   }
   return undefined;
 }
@@ -158,15 +173,19 @@ export async function startUiServer(rootDir: string, port = 4310): Promise<{ por
         return;
       }
 
-      // Serve built dashboard assets safely (preventing path traversal)
+      // Serve built dashboard assets safely (preventing path traversal & symlink escape)
       if (existsSync(dashboardDist)) {
         const relPath = url.pathname === '/' ? 'index.html' : url.pathname.replace(/^\/+/, '');
         const candidate = resolve(dashboardDist, relPath);
+        const realDist = realpathSync(dashboardDist);
         const isWithinDist = candidate.startsWith(dashboardDist + sep);
-        const targetFile =
-          isWithinDist && existsSync(candidate) && statSync(candidate).isFile()
-            ? candidate
-            : join(dashboardDist, 'index.html');
+        let safeCandidate = false;
+        if (isWithinDist && existsSync(candidate)) {
+          const realCandidate = realpathSync(candidate);
+          safeCandidate =
+            realCandidate.startsWith(realDist + sep) && statSync(realCandidate).isFile();
+        }
+        const targetFile = safeCandidate ? candidate : join(dashboardDist, 'index.html');
         const ext = extname(targetFile);
         const content = await readFile(targetFile);
         res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] ?? 'application/octet-stream' });
@@ -299,12 +318,11 @@ export async function runCli(argv: string[], cwd = process.cwd()): Promise<numbe
   const engine = createFullEngine(config);
 
   if (command === 'check') {
-    const targetPath = resolve(cwd, rest.find((a) => !a.startsWith('-')) ?? '.');
+    const targetPath = resolve(cwd, findPositionalArg(rest) ?? '.');
     const framework = parseFlag(rest, '--framework') as FrameworkId | undefined;
     const asJson = rest.includes('--json');
     const asSummary = rest.includes('--summary');
 
-    const { statSync } = await import('node:fs');
     const info = statSync(targetPath);
     const results = info.isFile()
       ? [await engine.checkContent(targetPath, await readFile(targetPath, 'utf8'), framework)].filter(
@@ -336,7 +354,7 @@ export async function runCli(argv: string[], cwd = process.cwd()): Promise<numbe
   }
 
   if (command === 'migrate') {
-    const fileArg = rest.find((a) => !a.startsWith('-'));
+    const fileArg = findPositionalArg(rest);
     if (!fileArg) {
       console.error('Error: migrate requires a <file> path');
       return 1;

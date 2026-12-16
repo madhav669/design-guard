@@ -70,4 +70,15 @@ div {
     assert.ok(res);
     assert.equal(res.diagnostics.length, 0);
   });
+
+  it('preserves nested quotes inside .sync attribute values when migrating to v-model', async () => {
+    const engine = new DesignGuardEngine().registerAdapter(VueAdapter);
+    const mig = await engine.migrateContent(
+      'NestedSync.vue',
+      `<template><Modal :title.sync="fn('arg')" /></template>`,
+      { framework: 'vue', fromVersion: '2', toVersion: '3' }
+    );
+    assert.ok(mig);
+    assert.ok(mig.updatedContent.includes(`v-model:title="fn('arg')"`));
+  });
 });

@@ -9,6 +9,11 @@ export interface DiscoveredDesignSystem {
   sources: string[];
 }
 
+function stripCategorySegments(prefix: string[], segmentsToDrop: RegExp): string {
+  const cleaned = prefix.filter((p) => !segmentsToDrop.test(p));
+  return (cleaned.length > 0 ? cleaned : prefix).join('-');
+}
+
 function walkDtcgObject(
   obj: Record<string, unknown>,
   prefix: string[],
@@ -18,16 +23,15 @@ function walkDtcgObject(
   const currentType = typeof obj.$type === 'string' ? obj.$type : inheritedType;
   if ('$value' in obj && (typeof obj.$value === 'string' || typeof obj.$value === 'number')) {
     const val = String(obj.$value).trim();
-    const key = prefix.join('-');
     const rootKey = prefix[0]?.toLowerCase() ?? '';
     if (currentType === 'color' || rootKey === 'color' || rootKey === 'colors') {
-      out.colors[key.replace(/^colors?-/i, '')] = val;
+      out.colors[stripCategorySegments(prefix, /^colors?$/i)] = val;
     } else if (rootKey === 'radius' || rootKey === 'radii') {
-      out.radii[key.replace(/^radi(?:us|i)-/i, '')] = val;
+      out.radii[stripCategorySegments(prefix, /^radi(?:us|i)$/i)] = val;
     } else if (currentType === 'dimension' || rootKey === 'spacing' || rootKey === 'space') {
-      out.spacing[key.replace(/^spac(?:ing|e)-/i, '')] = val;
+      out.spacing[stripCategorySegments(prefix, /^spac(?:ing|e)$/i)] = val;
     } else if (currentType === 'fontFamily' || rootKey === 'typography' || rootKey === 'font') {
-      out.typography[key.replace(/^(?:typography|font)-/i, '')] = val;
+      out.typography[stripCategorySegments(prefix, /^(?:typography|font)$/i)] = val;
     }
     return;
   }
@@ -40,7 +44,8 @@ function walkDtcgObject(
 
 function parseCssThemeVariables(css: string, out: DesignTokens): boolean {
   let found = false;
-  const varRe = /--(color|spacing|radius|font)-([a-zA-Z0-9_-]+)\s*:\s*([^;}\n]+);/g;
+  const varRe =
+    /--(color|spacing|radius|font)-([a-zA-Z0-9_-]+)\s*:\s*([^;}\n]+?)(?=\s*(?:;|--(?:color|spacing|radius|font)-[a-zA-Z0-9_-]+\s*:|\n|\}|$))/g;
   let match: RegExpExecArray | null;
   while ((match = varRe.exec(css)) !== null) {
     const category = match[1]!;
@@ -110,25 +115,32 @@ export async function discoverProjectDesignSystem(rootDir: string): Promise<Disc
     }
   }
 
-  const compDir = join(rootDir, 'src', 'components');
-  if (existsSync(compDir)) {
+  const compDirs = ['src/components', 'components', 'src/ui'];
+  const seenCompNames = new Set<string>();
+  for (const relCompDir of compDirs) {
+    const compDir = join(rootDir, relCompDir);
+    if (!existsSync(compDir)) continue;
     try {
       const entries = await readdir(compDir, { withFileTypes: true });
+      let addedFromDir = false;
       for (const entry of entries) {
         if (!entry.isFile()) continue;
         const ext = extname(entry.name);
         if (!['.tsx', '.jsx', '.svelte', '.vue'].includes(ext)) continue;
         const base = entry.name.slice(0, -ext.length);
-        if (!/^[A-Z][A-Za-z0-9]*$/.test(base)) continue;
+        if (!/^[A-Z][A-Za-z0-9]*$/.test(base) || seenCompNames.has(base)) continue;
+        seenCompNames.add(base);
         const frameworks = inferFrameworksForExt(ext);
+        const aliasPrefix = relCompDir.replace(/^src\//, '');
         components.push({
           name: base,
-          importPath: Object.fromEntries(frameworks.map((f) => [f, `@/components/${base}`])),
+          importPath: Object.fromEntries(frameworks.map((f) => [f, `@/${aliasPrefix}/${base}`])),
           frameworks,
-          description: `Auto-discovered local component from src/components/${entry.name}`,
+          description: `Auto-discovered local component from ${relCompDir}/${entry.name}`,
         });
+        addedFromDir = true;
       }
-      if (components.length > 0) sources.push('src/components');
+      if (addedFromDir) sources.push(relCompDir);
     } catch {
       // Ignore directory read errors
     }

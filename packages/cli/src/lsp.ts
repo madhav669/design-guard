@@ -27,6 +27,39 @@ interface LspDiagnostic {
   data?: { fix?: CodePatch };
 }
 
+function lspPositionToOffset(text: string, pos: LspPosition): number {
+  let line = 0;
+  let idx = 0;
+  while (line < pos.line && idx < text.length) {
+    const nextNl = text.indexOf('\n', idx);
+    if (nextNl === -1) {
+      idx = text.length;
+      break;
+    }
+    idx = nextNl + 1;
+    line += 1;
+  }
+  return Math.min(text.length, idx + Math.max(0, pos.character));
+}
+
+function applyContentChanges(
+  initialText: string,
+  changes: Array<{ range?: LspRange; text?: string }>
+): string {
+  let text = initialText;
+  for (const change of changes) {
+    if (typeof change.text !== 'string') continue;
+    if (change.range) {
+      const start = lspPositionToOffset(text, change.range.start);
+      const end = lspPositionToOffset(text, change.range.end);
+      text = text.slice(0, start) + change.text + text.slice(end);
+    } else {
+      text = change.text;
+    }
+  }
+  return text;
+}
+
 function offsetToLspPosition(text: string, offset: number): LspPosition {
   const clamped = Math.max(0, Math.min(offset, text.length));
   const slice = text.slice(0, clamped);
@@ -144,11 +177,13 @@ export async function startLspServer(
 
     if (method === 'textDocument/didChange') {
       const td = params.textDocument as { uri?: string } | undefined;
-      const changes = (params.contentChanges as Array<{ text?: string }> | undefined) ?? [];
-      const latestText = changes[changes.length - 1]?.text;
-      if (td?.uri && typeof latestText === 'string') {
-        documents.set(td.uri, latestText);
-        await validateAndPublish(td.uri, latestText);
+      const changes =
+        (params.contentChanges as Array<{ range?: LspRange; text?: string }> | undefined) ?? [];
+      if (td?.uri && changes.length > 0) {
+        const current = documents.get(td.uri) ?? '';
+        const updated = applyContentChanges(current, changes);
+        documents.set(td.uri, updated);
+        await validateAndPublish(td.uri, updated);
       }
       return;
     }
