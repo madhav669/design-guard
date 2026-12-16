@@ -125,7 +125,7 @@ npx @madhavsharmaofficial/design-guard check ./src --json
 ```
 
 #### Post Compliance Scorecard on Every PR
-Use the reusable GitHub Action (`action.yml`) in one line on any PR workflow (also writes a step summary):
+Use the reusable GitHub Action ([`action.yml`](action.yml) · [GitHub Marketplace](https://github.com/marketplace/actions/design-guard)) in one line on any PR workflow (also writes a step summary):
 
 ```yaml
 - uses: madhav669/design-guard@v0
@@ -208,6 +208,7 @@ No, not during `check`, `lsp`, `list_design_tokens`, or `list_components`—all 
 
 ## Ecosystem & Directories
 
+- **GitHub Marketplace (Action):** [`madhav669/design-guard@v0`](https://github.com/marketplace/actions/design-guard)
 - **VS Code Marketplace:** [`madhav669.design-guard-vscode`](https://marketplace.visualstudio.com/items?itemName=madhav669.design-guard-vscode)
 - **Open VSX (Cursor / Windsurf):** [`madhav669/design-guard-vscode`](https://open-vsx.org/extension/madhav669/design-guard-vscode)
 - **Official MCP Registry Manifest:** [`server.json`](server.json) (`io.github.madhav669/design-guard`)
