@@ -90,6 +90,14 @@ export function PromoBanner() {
     const migrateJson = JSON.parse((migrateRes.content as Array<{ type: string; text: string }>)[0].text);
     assert.ok(migrateJson.updatedContent.includes('disabled'));
 
+    const unsupportedRes = await client.callTool({
+      name: 'check_code',
+      arguments: { filePath: 'README.md', code: '# Title' },
+    });
+    assert.equal(unsupportedRes.isError, true);
+    const unsupportedJson = JSON.parse((unsupportedRes.content as Array<{ type: string; text: string }>)[0].text);
+    assert.ok(typeof unsupportedJson.error === 'string');
+
     await client.close();
     await server.close();
   });

@@ -1,6 +1,6 @@
 import { chmod, mkdir, readFile, writeFile } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { existsSync, statSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { writeDefaultConfig, type PresetName } from '@madhavsharmaofficial/design-guard-core';
 
 export interface InitWiringOptions {
@@ -111,26 +111,53 @@ export async function runSeamlessInit(
     if (changed) updatedFiles.push(mcpPath);
   }
 
-  // 3. Wire Git pre-commit hook if .git exists
-  const gitHooksDir = join(cwd, '.git', 'hooks');
-  if (!options.skipHook && existsSync(join(cwd, '.git'))) {
-    await mkdir(gitHooksDir, { recursive: true });
-    const hookPath = join(gitHooksDir, 'pre-commit');
-    const existing = existsSync(hookPath) ? await readFile(hookPath, 'utf8') : '#!/bin/sh\nset -e\n';
-    if (!existing.includes(PRE_COMMIT_MARKER)) {
-      const trailingExitMatch = existing.match(/(\r?\n[ \t]*exit[ \t]+0[ \t]*\r?\n?)$/);
-      let nextHook: string;
-      if (trailingExitMatch && trailingExitMatch.index !== undefined) {
-        const before = existing.slice(0, trailingExitMatch.index);
-        nextHook = `${before}\n${PRE_COMMIT_SNIPPET}${trailingExitMatch[1]}`;
-      } else {
-        nextHook = existing.endsWith('\n')
-          ? `${existing}\n${PRE_COMMIT_SNIPPET}`
-          : `${existing}\n\n${PRE_COMMIT_SNIPPET}`;
+  // 3. Wire Git pre-commit hook safely (supports both standard .git dirs and worktree/submodule .git files)
+  if (!options.skipHook) {
+    const dotGitPath = join(cwd, '.git');
+    let gitHooksDir: string | null = null;
+    if (existsSync(dotGitPath)) {
+      try {
+        const dotGitStat = statSync(dotGitPath);
+        if (dotGitStat.isDirectory()) {
+          gitHooksDir = join(dotGitPath, 'hooks');
+        } else if (dotGitStat.isFile()) {
+          const gitFileText = await readFile(dotGitPath, 'utf8');
+          const m = gitFileText.match(/^gitdir:\s*(.+)$/im);
+          if (m?.[1]) {
+            const gitDir = resolve(cwd, m[1].trim());
+            const commonDirFile = join(gitDir, 'commondir');
+            const targetGitDir = existsSync(commonDirFile)
+              ? resolve(gitDir, (await readFile(commonDirFile, 'utf8')).trim())
+              : gitDir;
+            if (existsSync(targetGitDir) && statSync(targetGitDir).isDirectory()) {
+              gitHooksDir = join(targetGitDir, 'hooks');
+            }
+          }
+        }
+      } catch {
+        gitHooksDir = null;
       }
-      await writeFile(hookPath, nextHook, 'utf8');
-      await chmod(hookPath, 0o755);
-      updatedFiles.push(hookPath);
+    }
+
+    if (gitHooksDir) {
+      await mkdir(gitHooksDir, { recursive: true });
+      const hookPath = join(gitHooksDir, 'pre-commit');
+      const existing = existsSync(hookPath) ? await readFile(hookPath, 'utf8') : '#!/bin/sh\nset -e\n';
+      if (!existing.includes(PRE_COMMIT_MARKER)) {
+        const trailingExitMatch = existing.match(/(\r?\n[ \t]*exit[ \t]+0[ \t]*\r?\n?)$/);
+        let nextHook: string;
+        if (trailingExitMatch && trailingExitMatch.index !== undefined) {
+          const before = existing.slice(0, trailingExitMatch.index);
+          nextHook = `${before}\n${PRE_COMMIT_SNIPPET}${trailingExitMatch[1]}`;
+        } else {
+          nextHook = existing.endsWith('\n')
+            ? `${existing}\n${PRE_COMMIT_SNIPPET}`
+            : `${existing}\n\n${PRE_COMMIT_SNIPPET}`;
+        }
+        await writeFile(hookPath, nextHook, 'utf8');
+        await chmod(hookPath, 0o755);
+        updatedFiles.push(hookPath);
+      }
     }
   }
 

@@ -71,14 +71,15 @@ div {
     assert.equal(res.diagnostics.length, 0);
   });
 
-  it('preserves nested quotes inside .sync attribute values when migrating to v-model', async () => {
+  it('preserves nested quotes and unquoted expressions inside .sync when migrating to v-model', async () => {
     const engine = new DesignGuardEngine().registerAdapter(VueAdapter);
     const mig = await engine.migrateContent(
       'NestedSync.vue',
-      `<template><Modal :title.sync="fn('arg')" /></template>`,
+      `<template><Modal :title.sync="fn('arg')" :count.sync=total /></template>`,
       { framework: 'vue', fromVersion: '2', toVersion: '3' }
     );
     assert.ok(mig);
     assert.ok(mig.updatedContent.includes(`v-model:title="fn('arg')"`));
+    assert.ok(mig.updatedContent.includes(`v-model:count="total"`));
   });
 });

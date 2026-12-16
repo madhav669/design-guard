@@ -323,6 +323,25 @@ export function createDesignGuardMcpServer(
     { readOnlyHint: true, idempotentHint: true },
     async ({ filePath, code, framework }) => {
       const result = await engine.checkContent(filePath, code, framework);
+      if (!result) {
+        return {
+          isError: true,
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify(
+                {
+                  error: `Unsupported file extension or unresolved framework for "${filePath}". Pass an explicit framework.`,
+                  filePath,
+                  diagnostics: [],
+                },
+                null,
+                2
+              ),
+            },
+          ],
+        };
+      }
       return {
         content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
       };
@@ -347,6 +366,25 @@ export function createDesignGuardMcpServer(
         { framework, fromVersion, toVersion },
         llm
       );
+      if (!result) {
+        return {
+          isError: true,
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify(
+                {
+                  error: `No adapter registered for framework "${framework}" (${filePath}).`,
+                  filePath,
+                  diagnostics: [],
+                },
+                null,
+                2
+              ),
+            },
+          ],
+        };
+      }
       return {
         content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
       };

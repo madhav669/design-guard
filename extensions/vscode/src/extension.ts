@@ -64,7 +64,11 @@ function startLsp(workspaceRoot?: string): void {
   };
 
   client = new LanguageClient('design-guard', 'Design Guard', serverOptions, clientOptions);
-  void client.start();
+  void client.start().catch((err: unknown) => {
+    client = undefined;
+    const msg = err instanceof Error ? err.message : String(err);
+    void vscode.window.showErrorMessage(`Design Guard Language Server failed to start: ${msg}`);
+  });
 }
 
 export function activate(context: vscode.ExtensionContext): void {

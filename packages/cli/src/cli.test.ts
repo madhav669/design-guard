@@ -292,6 +292,15 @@ describe('design-guard CLI', () => {
       const hookText = await readFile(hookPath, 'utf8');
       assert.ok(hookText.indexOf('design-guard') < hookText.indexOf('exit 0'));
 
+      // Git worktree / submodule (.git as a file) must not throw ENOTDIR
+      const wtDir = await mkdtemp(join(tmpdir(), 'dg-wt-'));
+      try {
+        await writeFile(join(wtDir, '.git'), 'gitdir: /nonexistent/.git/worktrees/wt\n', 'utf8');
+        await runSeamlessInit(wtDir, { skipScripts: true, skipMcp: true, skipCi: true });
+      } finally {
+        await rm(wtDir, { recursive: true, force: true });
+      }
+
       // 3. Incremental LSP didChange updates the document sequentially
       const input = new PassThrough();
       const output = new PassThrough();
