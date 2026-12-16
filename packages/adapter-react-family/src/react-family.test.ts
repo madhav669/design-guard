@@ -83,6 +83,25 @@ export function Actions() {
     assert.equal(clickableDiags.length, 1);
   });
 
+  it('flags hallucinated DS props and invalid variants when allowedProps/allowedVariants are configured', async () => {
+    const { createDefaultConfig } = await import('@madhavsharmaofficial/design-guard-core');
+    const cfg = createDefaultConfig();
+    const btn = cfg.components.find((c) => c.name === 'Button');
+    assert.ok(btn);
+    btn.allowedProps = ['variant', 'disabled', 'onClick'];
+
+    const engine = new DesignGuardEngine(cfg).registerAdapter(ReactAdapter);
+    const res = await engine.checkContent(
+      'Btn.tsx',
+      '<Button variant="neon" magicGlow onClick={() => {}}>Go</Button>',
+      'react'
+    );
+    assert.ok(res);
+    const ids = res.diagnostics.map((d) => d.ruleId);
+    assert.ok(ids.includes('ds/invalid-variant'));
+    assert.ok(ids.includes('ds/no-unknown-prop'));
+  });
+
   it('flags target=_blank without rel=noopener and allows decorative img alt=""', async () => {
     const engine = createEngine();
     const code = `

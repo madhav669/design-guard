@@ -81,6 +81,7 @@ export interface ComponentSpec {
   description: string;
   replacesRawElements?: string[];
   requiredProps?: string[];
+  allowedProps?: string[];
   deprecatedProps?: Record<string, string>;
   allowedVariants?: string[];
   frameworks: FrameworkId[];

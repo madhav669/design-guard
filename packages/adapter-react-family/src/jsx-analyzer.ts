@@ -178,13 +178,27 @@ export function analyzeJsxFamily(
 
     // 2. Deprecated DS props
     const dsComp = findComponentByName(tagName, framework, config.components);
-    if (dsComp?.deprecatedProps) {
+    if (dsComp) {
+      const allowedSet = dsComp.allowedProps
+        ? new Set([
+            ...dsComp.allowedProps,
+            ...(dsComp.requiredProps ?? []),
+            ...Object.keys(dsComp.deprecatedProps ?? {}),
+            'key',
+            'ref',
+            'children',
+            'className',
+            'style',
+            'id',
+          ])
+        : null;
+
       for (const attr of el.getAttributes()) {
         if (attr.getKind() !== SyntaxKind.JsxAttribute) continue;
         const jsxAttr = attr as JsxAttribute;
         const attrNameNode = jsxAttr.getNameNode();
         const attrName = attrNameNode.getText();
-        const nextProp = dsComp.deprecatedProps[attrName];
+        const nextProp = dsComp.deprecatedProps?.[attrName];
         if (nextProp) {
           diagnostics.push({
             ruleId: 'ds/deprecated-prop',
@@ -200,6 +214,42 @@ export function analyzeJsxFamily(
               replacement: nextProp,
               description: `Rename prop ${attrName} -> ${nextProp}`,
             },
+          });
+        }
+
+        if (
+          dsComp.allowedVariants &&
+          attrName === 'variant' &&
+          jsxAttr.getInitializer()?.getKind() === SyntaxKind.StringLiteral
+        ) {
+          const val = jsxAttr.getInitializer()!.asKindOrThrow(SyntaxKind.StringLiteral).getLiteralValue();
+          if (!dsComp.allowedVariants.includes(val)) {
+            diagnostics.push({
+              ruleId: 'ds/invalid-variant',
+              category: 'component-governance',
+              severity: 'warning',
+              framework,
+              filePath,
+              message: `Unknown variant "${val}" on <${tagName}>. Allowed variants: ${dsComp.allowedVariants.join(', ')}.`,
+              span: offsetToSpan(content, jsxAttr.getStart(), jsxAttr.getEnd()),
+            });
+          }
+        }
+
+        if (
+          allowedSet &&
+          !allowedSet.has(attrName) &&
+          !attrName.startsWith('data-') &&
+          !attrName.startsWith('aria-')
+        ) {
+          diagnostics.push({
+            ruleId: 'ds/no-unknown-prop',
+            category: 'component-governance',
+            severity: 'warning',
+            framework,
+            filePath,
+            message: `Unknown prop "${attrName}" on <${tagName}> is not in approved Design System props (${[...allowedSet].join(', ')}).`,
+            span: offsetToSpan(content, attrNameNode.getStart(), attrNameNode.getEnd()),
           });
         }
       }
