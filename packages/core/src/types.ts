@@ -8,7 +8,8 @@ export type FrameworkId =
   | 'svelte'
   | 'vue'
   | 'swift'
-  | 'kotlin';
+  | 'kotlin'
+  | 'flutter';
 
 export type Severity = 'error' | 'warning' | 'info';
 

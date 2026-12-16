@@ -18,7 +18,7 @@ npm test
 - `packages/adapter-react-family` — React, Next.js, and React Native (`ts-morph` AST).
 - `packages/adapter-svelte` — Svelte 3/4/5 (`svelte/compiler` AST).
 - `packages/adapter-vue` — Vue 2/3 (`@vue/compiler-sfc` AST).
-- `packages/adapter-native` — Swift & Kotlin (`web-tree-sitter` WASM AST).
+- `packages/adapter-native` — Swift, Kotlin & Flutter / Flutter Web (`web-tree-sitter` WASM AST).
 - `packages/mcp-server` — Model Context Protocol server + constrained AI generator.
 - `packages/cli` — `design-guard` CLI + local HTTP API server.
 - `apps/dashboard` — Vite + React 19 Studio UI.

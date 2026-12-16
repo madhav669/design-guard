@@ -190,7 +190,7 @@ describe('design-guard CLI', () => {
       const regRes = await fetch(`${base}/api/registry`);
       assert.equal(regRes.status, 200);
       const reg = (await regRes.json()) as { frameworks: Array<{ id: string }> };
-      assert.equal(reg.frameworks.length, 7);
+      assert.equal(reg.frameworks.length, 8);
 
       const checkRes = await fetch(`${base}/api/check`, {
         method: 'POST',
@@ -237,14 +237,14 @@ describe('design-guard CLI', () => {
     }
   });
 
-  it('scans the 7-language polyglot fixture directory end-to-end', async () => {
+  it('scans the 8-language polyglot fixture directory end-to-end', async () => {
     const { fileURLToPath } = await import('node:url');
     const polyglotDir = fileURLToPath(new URL('../../../fixtures/polyglot-app', import.meta.url));
     const { createFullEngine } = await import('@madhavsharmaofficial/design-guard-mcp');
     const engine = createFullEngine();
     const results = await engine.checkDirectory(polyglotDir);
     const frameworks = new Set(results.map((r) => r.framework));
-    for (const expected of ['react', 'nextjs', 'react-native', 'svelte', 'vue', 'swift', 'kotlin']) {
+    for (const expected of ['react', 'nextjs', 'react-native', 'svelte', 'vue', 'swift', 'kotlin', 'flutter']) {
       assert.ok(frameworks.has(expected as never), `Missing framework ${expected} in polyglot scan`);
     }
   });

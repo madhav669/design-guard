@@ -15,6 +15,7 @@ body:
         - vue
         - swift
         - kotlin
+        - flutter
         - cli / mcp / dashboard
     validations:
       required: true

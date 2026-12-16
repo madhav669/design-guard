@@ -17,7 +17,11 @@ import {
 } from '@madhavsharmaofficial/design-guard-adapter-react-family';
 import { SvelteAdapter } from '@madhavsharmaofficial/design-guard-adapter-svelte';
 import { VueAdapter } from '@madhavsharmaofficial/design-guard-adapter-vue';
-import { KotlinAdapter, SwiftAdapter } from '@madhavsharmaofficial/design-guard-adapter-native';
+import {
+  FlutterAdapter,
+  KotlinAdapter,
+  SwiftAdapter,
+} from '@madhavsharmaofficial/design-guard-adapter-native';
 
 const FRAMEWORK_VALUES = [
   'react',
@@ -27,6 +31,7 @@ const FRAMEWORK_VALUES = [
   'vue',
   'swift',
   'kotlin',
+  'flutter',
 ] as const;
 
 const DEFAULT_FILENAMES: Record<FrameworkId, string> = {
@@ -37,10 +42,11 @@ const DEFAULT_FILENAMES: Record<FrameworkId, string> = {
   vue: 'Component.vue',
   swift: 'Component.swift',
   kotlin: 'Component.kt',
+  flutter: 'Component.dart',
 };
 
 /**
- * Creates a DesignGuardEngine pre-registered with all 7 framework adapters.
+ * Creates a DesignGuardEngine pre-registered with all 8 framework adapters.
  * Specific adapters (Next.js, React Native) are registered before generic React.
  */
 export function createFullEngine(config?: DesignGuardConfig): DesignGuardEngine {
@@ -51,7 +57,8 @@ export function createFullEngine(config?: DesignGuardConfig): DesignGuardEngine 
     .registerAdapter(SvelteAdapter)
     .registerAdapter(VueAdapter)
     .registerAdapter(SwiftAdapter)
-    .registerAdapter(KotlinAdapter);
+    .registerAdapter(KotlinAdapter)
+    .registerAdapter(FlutterAdapter);
 }
 
 function sanitizeComponentIdentifier(rawName: string): string {
@@ -183,6 +190,28 @@ fun ${name}(title: String = "${name}") {
   }
 }
 `;
+    case 'flutter': {
+      const safeTitle = name.replace(/\$/g, '\\$');
+      return `import 'package:flutter/widgets.dart';
+import 'package:design_system/design_system.dart';
+
+class ${name} extends StatelessWidget {
+  const ${name}({super.key, this.title = '${safeTitle}'});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        DSText(title),
+        DSButton(label: 'Continue', onPressed: () {}),
+      ],
+    );
+  }
+}
+`;
+    }
   }
 }
 
@@ -294,7 +323,7 @@ export function createDesignGuardMcpServer(
       framework: z
         .enum(FRAMEWORK_VALUES)
         .optional()
-        .describe('Optional target UI framework filter (react, nextjs, react-native, svelte, vue, swift, kotlin).'),
+        .describe('Optional target UI framework filter (react, nextjs, react-native, svelte, vue, swift, kotlin, flutter).'),
     },
     { readOnlyHint: true, idempotentHint: true },
     async ({ framework }) => {
@@ -396,7 +425,7 @@ export function createDesignGuardMcpServer(
     'Read-only in-memory generator that produces a Design-System-compliant UI component from a natural-language specification and validates/auto-fixes it with deterministic AST guardrails without writing to disk. Returns JSON { code, framework, diagnostics[], passed }. Use this when scaffolding new components; use check_code to audit existing files or migrate_code to upgrade legacy files.',
     {
       name: z.string().describe('PascalCase component name (e.g. PricingCard, ActionBanner).'),
-      framework: z.enum(FRAMEWORK_VALUES).describe('Target UI framework (react, nextjs, react-native, svelte, vue, swift, kotlin).'),
+      framework: z.enum(FRAMEWORK_VALUES).describe('Target UI framework (react, nextjs, react-native, svelte, vue, swift, kotlin, flutter).'),
       description: z.string().describe('Short natural-language specification of the component behavior and layout.'),
     },
     { readOnlyHint: true, idempotentHint: false },

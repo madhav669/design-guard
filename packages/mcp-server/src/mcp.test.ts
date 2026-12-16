@@ -129,5 +129,14 @@ export function PromoBanner() {
     assert.ok(!staticRes.code.includes('*/ process.exit(1)'));
     assert.ok(!staticRes.code.includes('Card"; process.exit(1)'));
     assert.ok(staticRes.code.includes('export function Cardprocessexit1'));
+
+    const flutterRes = await generateGuardedComponent({
+      name: 'Promo$Banner',
+      framework: 'flutter',
+      description: 'Stateless promo banner',
+    });
+    assert.equal(flutterRes.framework, 'flutter');
+    assert.equal(flutterRes.remainingDiagnostics.length, 0);
+    assert.ok(flutterRes.code.includes("this.title = 'Promo\\$Banner'"));
   });
 });

@@ -1,6 +1,6 @@
 # design-guard
 
-> Multi-framework AI-era Design System Governance, Deterministic AST Codemod CLI, Language Server (LSP), Model Context Protocol (MCP) Server, and Interactive Studio for React, Next.js, React Native, Svelte, Vue, SwiftUI, and Jetpack Compose.
+> Multi-framework AI-era Design System Governance, Deterministic AST Codemod CLI, Language Server (LSP), Model Context Protocol (MCP) Server, and Interactive Studio for React, Next.js, React Native, Svelte, Vue, SwiftUI, Jetpack Compose, and Flutter / Flutter Web.
 
 ## Seamless 1-Command Setup
 Install `@madhavsharmaofficial/design-guard` as a devDependency and run `init` once:
@@ -15,6 +15,7 @@ Install `@madhavsharmaofficial/design-guard` as a devDependency and run `init` o
 - Vue 2–3+ (`@vue/compiler-sfc`): `v-for :key`, `img` `alt`, `.sync` -> `v-model:`, style hex tokens
 - Swift / SwiftUI (`web-tree-sitter` WASM): raw `Button`, `Color` hex, `accessibilityLabel`, `.foregroundColor` -> `.foregroundStyle`
 - Kotlin / Jetpack Compose (`web-tree-sitter` WASM): Compose `Button`, `Color(0xFF...)`, `.dp` tokens, `contentDescription`, Material 2 -> Material 3
+- Flutter & Flutter Web (`web-tree-sitter` WASM / Dart): raw Material/Cupertino buttons & fields, `Color(0x...)`, `EdgeInsets`, `Image` `semanticLabel`, unguarded `dart:html`/`package:web` (`kIsWeb`), `RaisedButton`/`FlatButton`/`OutlineButton` migrations
 
 ## CLI, LSP & MCP Commands
 - `npx @madhavsharmaofficial/design-guard init`

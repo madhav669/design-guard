@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.madhav669/design-guard",
   "title": "Design Guard MCP",
-  "description": "AST design-system linter, migration codemods, and guarded UI generator across 7 frameworks.",
+  "description": "AST design-system linter, migration codemods, and guarded UI generator across 8 frameworks.",
   "websiteUrl": "https://github.com/madhav669/design-guard",
   "repository": {
     "url": "https://github.com/madhav669/design-guard",

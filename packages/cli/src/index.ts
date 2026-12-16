@@ -62,7 +62,7 @@ Usage:
   design-guard ui [--port <number>]
 
 Frameworks:
-  react | nextjs | react-native | svelte | vue | swift | kotlin
+  react | nextjs | react-native | svelte | vue | swift | kotlin | flutter
 `);
 }
 

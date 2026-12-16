@@ -46,6 +46,9 @@
     "vue",
     "swiftui",
     "jetpack-compose",
+    "flutter",
+    "flutter-web",
+    "dart",
     "typescript"
   ],
   "author": "Madhav Sharma <ms761256@gmail.com>",

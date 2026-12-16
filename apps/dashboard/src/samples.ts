@@ -5,7 +5,8 @@ export type FrameworkId =
   | 'svelte'
   | 'vue'
   | 'swift'
-  | 'kotlin';
+  | 'kotlin'
+  | 'flutter';
 
 export interface FrameworkSample {
   id: FrameworkId;
@@ -153,6 +154,32 @@ fun CardScreen() {
   Image(painter = hero, contentDescription = null)
   Button(onClick = {}) {
     Text(color = Color(0xFF3B82F6))
+  }
+}`,
+  },
+  {
+    id: 'flutter',
+    label: 'Flutter & Flutter Web (Dart)',
+    filePath: 'lib/card_widget.dart',
+    fromVersion: '2',
+    toVersion: '3',
+    code: `import 'dart:html' as html;
+import 'package:flutter/material.dart';
+
+class CardWidget extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final href = html.window.location.href;
+    return Container(
+      padding: EdgeInsets.all(16),
+      color: Color(0xFF3B82F6),
+      child: Column(
+        children: [
+          Image.network('https://example.com/hero.png'),
+          RaisedButton(onPressed: () {}, child: Text('Save ($href)')),
+        ],
+      ),
+    );
   }
 }`,
   },

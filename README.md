@@ -27,8 +27,8 @@
 In the AI coding era, coding agents and fast-moving teams routinely generate raw `<button>` tags, hardcoded `#hex` colors, unsafe Next.js SSR globals, and outdated framework patterns that silently erode design consistency.
 
 **`design-guard`** solves this at four layers:
-1. **Deterministic AST Governance (`check`):** Uses real compiler/parser ASTs (`ts-morph`, `svelte/compiler`, `@vue/compiler-sfc`, `web-tree-sitter` WASM) across **7 UI ecosystems**—never brittle regexes.
-2. **Version-Targeted Codemods (`migrate`):** Automatically migrates legacy patterns (e.g., Next.js `14 → 16`, Svelte `3 → 5 Runes`, Vue `2 → 3`, SwiftUI `.foregroundColor → .foregroundStyle`, Jetpack Compose Material `2 → 3`) with a reverse-offset-safe patch engine and optional LLM fallback.
+1. **Deterministic AST Governance (`check`):** Uses real compiler/parser ASTs (`ts-morph`, `svelte/compiler`, `@vue/compiler-sfc`, `web-tree-sitter` WASM) across **8 UI ecosystems**—never brittle regexes.
+2. **Version-Targeted Codemods (`migrate`):** Automatically migrates legacy patterns (e.g., Next.js `14 → 16`, Svelte `3 → 5 Runes`, Vue `2 → 3`, SwiftUI `.foregroundColor → .foregroundStyle`, Jetpack Compose Material `2 → 3`, Flutter `RaisedButton` → `ElevatedButton`) with a reverse-offset-safe patch engine and optional LLM fallback.
 3. **Live IDE Diagnostics & Quick Fixes (`lsp` + VS Code extension):** Streams real-time squigglies and 1-click Quick Fixes via `design-guard lsp --stdio` and [`extensions/vscode`](extensions/vscode).
 4. **MCP Server & Constrained AI Loop (`mcp`):** Exposes your live tokens and component registry to AI coding agents over Model Context Protocol and auto-fixes generated components before they reach your codebase.
 
@@ -40,7 +40,7 @@ In the AI coding era, coding agents and fast-moving teams routinely generate raw
 
 ## Design Guard Studio
 
-Launch the interactive web studio with `npx @madhavsharmaofficial/design-guard ui` to inspect AST diagnostics, preview codemod diffs across all 7 languages, browse your token registry, and test the constrained AI component generator:
+Launch the interactive web studio with `npx @madhavsharmaofficial/design-guard ui` to inspect AST diagnostics, preview codemod diffs across all 8 languages, browse your token registry, and test the constrained AI component generator:
 
 <p align="center">
   <img src="docs/images/studio-preview.jpg" alt="Design Guard Studio — AST Playground, Token Registry, and Constrained AI Generator" width="100%" />
@@ -59,7 +59,7 @@ flowchart LR
   Engine --> ReactFamily["adapter-react-family (ts-morph)\nReact · Next.js · React Native"]
   Engine --> Svelte["adapter-svelte (svelte/compiler)\nSvelte 3/4/5"]
   Engine --> Vue["adapter-vue (@vue/compiler-sfc)\nVue 2/3"]
-  Engine --> Native["adapter-native (web-tree-sitter)\nSwift · Kotlin"]
+  Engine --> Native["adapter-native (web-tree-sitter)\nSwift · Kotlin · Flutter"]
 ```
 
 ---
@@ -75,6 +75,7 @@ flowchart LR
 | **Vue** | `@vue/compiler-sfc` | Raw elements, `v-for` `:key`, `img` alt, `<style>` hex tokens | Vue 2 `.sync` → Vue 3 `v-model:prop`, CSS token var replacement |
 | **Swift** | `web-tree-sitter` (WASM) | Raw `Button`/`TextField`, `Color` literals, `Image` `.accessibilityLabel` | `.foregroundColor` → `.foregroundStyle` |
 | **Kotlin** | `web-tree-sitter` (WASM) | Raw `Button`/`TextField`, `Color(0xFF...)`, `.dp` tokens, `Image` `contentDescription` | Material 2 → Material 3 import migration |
+| **Flutter & Flutter Web** | `web-tree-sitter` (WASM) | Raw Material/Cupertino buttons & fields, `Color(0x...)`, `EdgeInsets`, `Image` `semanticLabel`, unguarded `dart:html` / `package:web` (`kIsWeb`) | `RaisedButton`/`FlatButton`/`OutlineButton` → Material 3 widgets |
 
 ---
 
@@ -86,7 +87,7 @@ flowchart LR
 | `@design-guard/adapter-react-family` | [`packages/adapter-react-family`](packages/adapter-react-family) | Shared `ts-morph` JSX/TSX analyzer for React, Next.js, and React Native |
 | `@design-guard/adapter-svelte` | [`packages/adapter-svelte`](packages/adapter-svelte) | `svelte/compiler` AST checker and Svelte 5 Runes codemodder |
 | `@design-guard/adapter-vue` | [`packages/adapter-vue`](packages/adapter-vue) | `@vue/compiler-sfc` template/style checker and Vue 3 codemodder |
-| `@design-guard/adapter-native` | [`packages/adapter-native`](packages/adapter-native) | `web-tree-sitter` WASM AST analyzer for SwiftUI & Jetpack Compose |
+| `@design-guard/adapter-native` | [`packages/adapter-native`](packages/adapter-native) | `web-tree-sitter` WASM AST analyzer for SwiftUI, Jetpack Compose & Flutter |
 | `@madhavsharmaofficial/design-guard-mcp` | [`packages/mcp-server`](packages/mcp-server) | Model Context Protocol stdio server + closed-loop AI component generator |
 | `@madhavsharmaofficial/design-guard` | [`packages/cli`](packages/cli) | CLI entrypoint (`init`, `check`, `migrate`, `mcp`, `ui`) and Studio HTTP server |
 | `@design-guard/dashboard` | [`apps/dashboard`](apps/dashboard) | Accessible Vite + React 19 Studio UI & multi-framework playground |
@@ -117,7 +118,7 @@ npx design-guard init --preset shadcn   # shadcn | radix | mui | tailwind | defa
 *(Pass `--no-scripts`, `--no-mcp`, `--no-hooks`, or `--no-ci` to opt out of any step.)*
 
 ```bash
-# Scan a directory across all 7 frameworks
+# Scan a directory across all 8 frameworks
 npx @madhavsharmaofficial/design-guard check ./src
 
 # JSON output for CI pipelines
@@ -199,7 +200,7 @@ npx @madhavsharmaofficial/design-guard ui --port 4310
 Connect `@madhavsharmaofficial/design-guard-mcp` (auto-configured in `.mcp.json` by `design-guard init`). Coding agents call `list_design_tokens` and `list_components` before writing UI, `check_code` to audit their own output, and `generate_guarded_component` to run a closed-loop AST validate-and-auto-fix pass before returning code.
 
 ### Why use `design-guard` instead of regex or generic ESLint rules?
-`design-guard` parses real compiler ASTs (`ts-morph` for React/Next.js/React Native, `svelte/compiler` for Svelte, `@vue/compiler-sfc` for Vue, and `web-tree-sitter` WASM for SwiftUI and Jetpack Compose) and applies reverse-offset-safe patches—covering web, mobile, and native apps from a single token & component config.
+`design-guard` parses real compiler ASTs (`ts-morph` for React/Next.js/React Native, `svelte/compiler` for Svelte, `@vue/compiler-sfc` for Vue, and `web-tree-sitter` WASM for SwiftUI, Jetpack Compose, and Flutter / Flutter Web) and applies reverse-offset-safe patches—covering web, mobile, and native apps from a single token & component config.
 
 ### Does `design-guard` send my source code to external LLMs?
 No, not during `check`, `lsp`, `list_design_tokens`, or `list_components`—all AST checks and deterministic codemods run 100% locally. An external LLM endpoint is only called if `OPENAI_API_KEY` or `DESIGN_GUARD_LLM_API_KEY` is explicitly configured and you invoke `generate_guarded_component` or a fallback migration with no deterministic patches.

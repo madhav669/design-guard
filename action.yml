@@ -1,5 +1,5 @@
 name: 'Design Guard'
-description: 'Multi-framework AST design-system linter, token/a11y/SSR checker, and PR compliance scorecard across 7 UI stacks.'
+description: 'Multi-framework AST design-system linter, token/a11y/SSR checker, and PR compliance scorecard across 8 UI stacks.'
 author: 'Madhav Sharma'
 branding:
   icon: 'shield'
@@ -11,7 +11,7 @@ inputs:
     required: false
     default: '.'
   framework:
-    description: 'Optional framework override (react, nextjs, react-native, svelte, vue, swift, kotlin)'
+    description: 'Optional framework override (react, nextjs, react-native, svelte, vue, swift, kotlin, flutter)'
     required: false
     default: ''
   comment:

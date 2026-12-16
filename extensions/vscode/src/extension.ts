@@ -60,6 +60,7 @@ function startLsp(workspaceRoot?: string): void {
       { scheme: 'file', language: 'vue' },
       { scheme: 'file', language: 'swift' },
       { scheme: 'file', language: 'kotlin' },
+      { scheme: 'file', language: 'dart' },
     ],
   };
 
@@ -117,7 +118,8 @@ export function activate(context: vscode.ExtensionContext): void {
   const hasKnownProjectFile =
     workspaceRoot &&
     (existsSync(join(workspaceRoot, 'components.json')) ||
-      existsSync(join(workspaceRoot, 'package.json')));
+      existsSync(join(workspaceRoot, 'package.json')) ||
+      existsSync(join(workspaceRoot, 'pubspec.yaml')));
 
   if (hasKnownProjectFile && !context.workspaceState.get<boolean>(INIT_DISMISSED_KEY)) {
     void vscode.window

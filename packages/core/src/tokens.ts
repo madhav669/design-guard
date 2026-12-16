@@ -57,13 +57,14 @@ export const DEFAULT_COMPONENTS: ComponentSpec[] = [
       onPress: 'onClick',
     },
     allowedVariants: ['primary', 'secondary', 'ghost', 'danger'],
-    frameworks: ['react', 'nextjs', 'react-native', 'svelte', 'vue', 'swift', 'kotlin'],
+    frameworks: ['react', 'nextjs', 'react-native', 'svelte', 'vue', 'swift', 'kotlin', 'flutter'],
     importPath: {
       react: '@ds/ui',
       nextjs: '@ds/ui',
       'react-native': '@ds/native',
       svelte: '@ds/svelte',
       vue: '@ds/vue',
+      flutter: 'package:design_system/design_system.dart',
     },
   },
   {
@@ -71,13 +72,14 @@ export const DEFAULT_COMPONENTS: ComponentSpec[] = [
     description: 'Typography primitive enforcing scale tokens and semantic tags.',
     replacesRawElements: ['p', 'span', 'h1', 'h2', 'h3'],
     allowedVariants: ['body-sm', 'body-md', 'heading-sm', 'heading-md', 'heading-lg'],
-    frameworks: ['react', 'nextjs', 'react-native', 'svelte', 'vue', 'swift', 'kotlin'],
+    frameworks: ['react', 'nextjs', 'react-native', 'svelte', 'vue', 'swift', 'kotlin', 'flutter'],
     importPath: {
       react: '@ds/ui',
       nextjs: '@ds/ui',
       'react-native': '@ds/native',
       svelte: '@ds/svelte',
       vue: '@ds/vue',
+      flutter: 'package:design_system/design_system.dart',
     },
   },
   {
@@ -88,13 +90,14 @@ export const DEFAULT_COMPONENTS: ComponentSpec[] = [
     deprecatedProps: {
       isInvalid: 'aria-invalid',
     },
-    frameworks: ['react', 'nextjs', 'react-native', 'svelte', 'vue', 'swift', 'kotlin'],
+    frameworks: ['react', 'nextjs', 'react-native', 'svelte', 'vue', 'swift', 'kotlin', 'flutter'],
     importPath: {
       react: '@ds/ui',
       nextjs: '@ds/ui',
       'react-native': '@ds/native',
       svelte: '@ds/svelte',
       vue: '@ds/vue',
+      flutter: 'package:design_system/design_system.dart',
     },
   },
 ];
