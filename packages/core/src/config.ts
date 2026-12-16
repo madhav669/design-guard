@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import type { DesignGuardConfig } from './types.js';
 import { DEFAULT_COMPONENTS, DEFAULT_TOKENS } from './tokens.js';
+import { discoverProjectDesignSystem } from './discovery.js';
 
 export const CONFIG_FILENAME = 'design-guard.config.json';
 
@@ -48,7 +49,8 @@ export async function loadConfig(rootDir: string): Promise<DesignGuardConfig> {
 }
 
 /**
- * Writes a starter `design-guard.config.json` to the target directory.
+ * Writes a starter `design-guard.config.json` to the target directory,
+ * auto-merging discovered W3C DTCG tokens, CSS `@theme` vars, and local components.
  */
 export async function writeDefaultConfig(
   rootDir: string,
@@ -59,6 +61,21 @@ export async function writeDefaultConfig(
     throw new Error(`${CONFIG_FILENAME} already exists at ${configPath}`);
   }
   const config = createDefaultConfig();
+  const discovered = await discoverProjectDesignSystem(rootDir);
+  if (discovered.sources.length > 0) {
+    config.tokens = {
+      colors: { ...config.tokens.colors, ...(discovered.tokens.colors ?? {}) },
+      spacing: { ...config.tokens.spacing, ...(discovered.tokens.spacing ?? {}) },
+      radii: { ...config.tokens.radii, ...(discovered.tokens.radii ?? {}) },
+      typography: { ...config.tokens.typography, ...(discovered.tokens.typography ?? {}) },
+    };
+    const existingNames = new Set(config.components.map((c) => c.name));
+    for (const comp of discovered.components) {
+      if (!existingNames.has(comp.name)) {
+        config.components.push(comp);
+      }
+    }
+  }
   await writeFile(configPath, `${JSON.stringify(config, null, 2)}\n`, 'utf8');
   return configPath;
 }

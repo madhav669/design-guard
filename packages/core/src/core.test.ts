@@ -149,4 +149,41 @@ describe('@madhavsharmaofficial/design-guard-core config and engine', () => {
       await rm(dir, { recursive: true, force: true });
     }
   });
+
+  it('auto-discovers W3C DTCG tokens, Tailwind v4 @theme CSS vars, and local components', async () => {
+    const { mkdir } = await import('node:fs/promises');
+    const { writeDefaultConfig, loadConfig } = await import('./config.js');
+    const dir = await mkdtemp(join(tmpdir(), 'dg-discover-'));
+    try {
+      await writeFile(
+        join(dir, 'tokens.json'),
+        JSON.stringify({
+          color: { brand: { $value: '#0ea5e9', $type: 'color' } },
+          spacing: { section: { $value: '2rem', $type: 'dimension' } },
+        }),
+        'utf8'
+      );
+      await mkdir(join(dir, 'src', 'components'), { recursive: true });
+      await writeFile(
+        join(dir, 'src', 'app.css'),
+        '@import "tailwindcss";\n@theme {\n  --color-accent: #f43f5e;\n  --radius-card: 12px;\n}\n',
+        'utf8'
+      );
+      await writeFile(
+        join(dir, 'src', 'components', 'ActionCard.tsx'),
+        'export function ActionCard() { return null; }',
+        'utf8'
+      );
+
+      await writeDefaultConfig(dir);
+      const cfg = await loadConfig(dir);
+      assert.equal(cfg.tokens.colors['brand'], '#0ea5e9');
+      assert.equal(cfg.tokens.colors['accent'], '#f43f5e');
+      assert.equal(cfg.tokens.spacing['section'], '2rem');
+      assert.equal(cfg.tokens.radii['card'], '12px');
+      assert.ok(cfg.components.some((c) => c.name === 'ActionCard'));
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
 });
