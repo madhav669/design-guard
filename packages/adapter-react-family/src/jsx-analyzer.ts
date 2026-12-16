@@ -304,9 +304,10 @@ export function analyzeJsxFamily(
     const start = strNode.getStart();
     const end = strNode.getEnd();
 
-    // Hex color check (exact or Tailwind arbitrary [#hex])
+    // Hex color check (skip Tailwind arbitrary classes like bg-[#hex], handled by tailwind/no-arbitrary-value)
     const hexMatch = raw.match(/#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b/);
-    if (hexMatch) {
+    const isTailwindArbitraryHex = /\[#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\]/.test(raw);
+    if (hexMatch && !isTailwindArbitraryHex) {
       const matchedToken = matchColorToken(hexMatch[0], config.tokens);
       const tokenHint = matchedToken
         ? `Matches design token "${matchedToken}" (${config.tokens.colors[matchedToken]}).`
@@ -363,6 +364,59 @@ export function analyzeJsxFamily(
           }
         }
       }
+    }
+  }
+
+  // 4b. Tailwind arbitrary values in JSX className / class (e.g. bg-[#3b82f6], p-[16px], rounded-[8px])
+  for (const attr of sourceFile.getDescendantsOfKind(SyntaxKind.JsxAttribute)) {
+    const attrName = attr.getNameNode().getText();
+    if (attrName !== 'className' && attrName !== 'class') continue;
+    const init = attr.getInitializer();
+    if (!init || init.getKind() !== SyntaxKind.StringLiteral) continue;
+    const strNode = init.asKindOrThrow(SyntaxKind.StringLiteral);
+    const raw = strNode.getLiteralValue();
+    const contentStart = strNode.getStart() + 1;
+
+    const twRe = /\b(bg|text|border|ring|fill|stroke|p|px|py|pt|pr|pb|pl|m|mx|my|mt|mr|mb|ml|gap|rounded)-\[(#[0-9a-fA-F]{3,6}|\d+(?:px|rem))\]/g;
+    let twMatch: RegExpExecArray | null;
+    while ((twMatch = twRe.exec(raw)) !== null) {
+      const fullCls = twMatch[0];
+      const prefix = twMatch[1]!;
+      const value = twMatch[2]!;
+      const absStart = contentStart + twMatch.index;
+      const absEnd = absStart + fullCls.length;
+
+      let replacementCls: string | undefined;
+      if (value.startsWith('#')) {
+        const token = matchColorToken(value, config.tokens);
+        if (token) replacementCls = `${prefix}-${token}`;
+      } else if (prefix === 'rounded') {
+        const radiusEntry = Object.entries(config.tokens.radii).find(
+          ([, v]) => v.toLowerCase() === value.toLowerCase()
+        );
+        if (radiusEntry) replacementCls = `rounded-${radiusEntry[0]}`;
+      } else {
+        const spacingToken = matchSpacingToken(value, config.tokens);
+        if (spacingToken) replacementCls = `${prefix}-${spacingToken}`;
+      }
+
+      diagnostics.push({
+        ruleId: 'tailwind/no-arbitrary-value',
+        category: 'design-token',
+        severity: 'warning',
+        framework,
+        filePath,
+        message: `Tailwind arbitrary class "${fullCls}" bypasses theme tokens.${replacementCls ? ` Use "${replacementCls}".` : ''}`,
+        span: offsetToSpan(content, absStart, absEnd),
+        fix: replacementCls
+          ? {
+              start: absStart,
+              end: absEnd,
+              replacement: replacementCls,
+              description: `Replace ${fullCls} with ${replacementCls}`,
+            }
+          : undefined,
+      });
     }
   }
 

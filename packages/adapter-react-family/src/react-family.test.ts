@@ -47,6 +47,25 @@ export function Card() {
     assert.ok(mig.updatedContent.includes('var(--dg-color-primary-500)'));
   });
 
+  it('flags and auto-fixes Tailwind arbitrary values in className', async () => {
+    const engine = createEngine();
+    const code = `
+export function Banner() {
+  return <div className="bg-[#3b82f6] p-[16px] rounded-[8px]">Hi</div>;
+}`;
+    const check = await engine.checkContent('Banner.tsx', code, 'react');
+    assert.ok(check);
+    const twDiags = check.diagnostics.filter((d) => d.ruleId === 'tailwind/no-arbitrary-value');
+    assert.equal(twDiags.length, 3);
+
+    const mig = await engine.migrateContent('Banner.tsx', code, {
+      framework: 'react',
+      toVersion: '19',
+    });
+    assert.ok(mig);
+    assert.ok(mig.updatedContent.includes('className="bg-primary-500 p-4 rounded-md"'));
+  });
+
   it('flags target=_blank without rel=noopener and allows decorative img alt=""', async () => {
     const engine = createEngine();
     const code = `
