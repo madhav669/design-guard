@@ -29,6 +29,10 @@ In the AI coding era, coding agents and fast-moving teams routinely generate raw
 3. **Live IDE Diagnostics & Quick Fixes (`lsp` + VS Code extension):** Streams real-time squigglies and 1-click Quick Fixes via `design-guard lsp --stdio` and [`extensions/vscode`](extensions/vscode).
 4. **MCP Server & Constrained AI Loop (`mcp`):** Exposes your live tokens and component registry to AI coding agents over Model Context Protocol and auto-fixes generated components before they reach your codebase.
 
+<p align="center">
+  <img src="docs/images/mcp-self-correction-demo.gif" alt="design-guard MCP — AI Agent Self-Correction Loop Demo" width="100%" />
+</p>
+
 ---
 
 ## Design Guard Studio
@@ -95,6 +99,9 @@ Install `@madhavsharmaofficial/design-guard` in your project and run `init` once
 ```bash
 npm install -D @madhavsharmaofficial/design-guard
 npx design-guard init
+
+# Or choose a zero-config preset explicitly (auto-detected from package.json / components.json)
+npx design-guard init --preset shadcn   # shadcn | radix | mui | tailwind | default
 ```
 
 `design-guard init` automatically wires:
