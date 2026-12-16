@@ -1,0 +1,75 @@
+name: 'Design Guard'
+description: 'Multi-framework AST design-system linter, token/a11y/SSR checker, and PR compliance scorecard across 7 UI stacks.'
+author: 'Madhav Sharma'
+branding:
+  icon: 'shield'
+  color: 'blue'
+
+inputs:
+  path:
+    description: 'Directory or file path to scan'
+    required: false
+    default: '.'
+  framework:
+    description: 'Optional framework override (react, nextjs, react-native, svelte, vue, swift, kotlin)'
+    required: false
+    default: ''
+  comment:
+    description: 'Post a Markdown compliance scorecard comment on pull requests'
+    required: false
+    default: 'true'
+  fail-on-error:
+    description: 'Fail the workflow step when error-level diagnostics are found'
+    required: false
+    default: 'false'
+  version:
+    description: 'Version of @madhavsharmaofficial/design-guard CLI to execute'
+    required: false
+    default: '0.2.2'
+
+outputs:
+  scorecard-path:
+    description: 'Path to the generated Markdown compliance scorecard file'
+    value: ${{ steps.run-check.outputs.scorecard-path }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+
+    - name: Run Design Guard Check & Scorecard
+      id: run-check
+      shell: bash
+      run: |
+        ARGS=("check" "${{ inputs.path }}")
+        if [ -n "${{ inputs.framework }}" ]; then
+          ARGS+=("--framework" "${{ inputs.framework }}")
+        fi
+        SCORECARD_FILE="${RUNNER_TEMP}/design-guard-scorecard.md"
+        set +e
+        npx -y "@madhavsharmaofficial/design-guard@${{ inputs.version }}" "${ARGS[@]}" --summary > "$SCORECARD_FILE"
+        CHECK_EXIT=$?
+        set -e
+        if [ -s "$SCORECARD_FILE" ]; then
+          cat "$SCORECARD_FILE" >> "$GITHUB_STEP_SUMMARY" || true
+        fi
+        echo "scorecard-path=$SCORECARD_FILE" >> "$GITHUB_OUTPUT"
+        if [ "${{ inputs.fail-on-error }}" = "true" ] && [ "$CHECK_EXIT" -ne 0 ]; then
+          exit "$CHECK_EXIT"
+        fi
+
+    - name: Comment PR Scorecard
+      if: ${{ inputs.comment == 'true' && github.event_name == 'pull_request' }}
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        SCORECARD_FILE="${{ steps.run-check.outputs.scorecard-path }}"
+        if [ -s "$SCORECARD_FILE" ]; then
+          gh pr comment "${{ github.event.pull_request.number }}" \
+            --repo "${{ github.repository }}" \
+            --body-file "$SCORECARD_FILE" || true
+        fi

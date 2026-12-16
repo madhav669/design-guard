@@ -124,7 +124,16 @@ npx @madhavsharmaofficial/design-guard check ./src --json
 ```
 
 #### Post Compliance Scorecard on Every PR
-Add this workflow to post a Markdown Design Guard Compliance Scorecard directly on pull requests:
+Use the reusable GitHub Action (`action.yml`) in one line on any PR workflow (also writes a step summary):
+
+```yaml
+- uses: madhav669/design-guard@v0.2.2
+  with:
+    path: '.'
+    comment: 'true'
+```
+
+Or run the CLI directly:
 
 ```yaml
 name: Design Guard PR Scorecard
