@@ -37,7 +37,7 @@ function printHelp(): void {
 
 Usage:
   design-guard init [--force] [--no-scripts] [--no-mcp] [--no-hooks] [--no-ci]
-  design-guard check [path] [--framework <id>] [--json]
+  design-guard check [path] [--framework <id>] [--json | --summary]
   design-guard migrate <file> --framework <id> [--from <ver>] [--to <ver>] [--write]
   design-guard lsp [--stdio]
   design-guard mcp
@@ -193,6 +193,50 @@ export async function startUiServer(rootDir: string, port = 4310): Promise<{ por
 }
 
 /**
+ * Formats check results as a Markdown compliance scorecard for PRs and CI step summaries.
+ */
+export function formatCheckSummaryMarkdown(
+  results: Array<{ framework: FrameworkId; diagnostics: Array<{ severity: string; ruleId: string; fix?: unknown }> }>
+): string {
+  const totalFiles = results.length;
+  const cleanFiles = results.filter((r) => r.diagnostics.length === 0).length;
+  let errors = 0;
+  let warnings = 0;
+  let fixable = 0;
+  const ruleCounts = new Map<string, number>();
+
+  for (const r of results) {
+    for (const d of r.diagnostics) {
+      if (d.severity === 'error') errors += 1;
+      else if (d.severity === 'warning') warnings += 1;
+      if (d.fix) fixable += 1;
+      ruleCounts.set(d.ruleId, (ruleCounts.get(d.ruleId) ?? 0) + 1);
+    }
+  }
+
+  const compliance = totalFiles === 0 ? 100 : Math.round((cleanFiles / totalFiles) * 100);
+  const topRules = [...ruleCounts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5)
+    .map(([rule, count]) => `- \`${rule}\`: ${count}`)
+    .join('\n');
+
+  return [
+    '### Design Guard Compliance Scorecard',
+    '',
+    '| Metric | Value |',
+    '| --- | ---: |',
+    `| Files Scanned | ${totalFiles} |`,
+    `| Clean Files | ${cleanFiles} |`,
+    `| Compliance Score | ${compliance}% |`,
+    `| Errors | ${errors} |`,
+    `| Warnings | ${warnings} |`,
+    `| Auto-Fixable | ${fixable} |`,
+    ...(topRules ? ['', '**Top Rules:**', topRules] : []),
+  ].join('\n');
+}
+
+/**
  * Executes CLI commands and returns exit code.
  */
 export async function runCli(argv: string[], cwd = process.cwd()): Promise<number> {
@@ -243,6 +287,7 @@ export async function runCli(argv: string[], cwd = process.cwd()): Promise<numbe
     const targetPath = resolve(cwd, rest.find((a) => !a.startsWith('-')) ?? '.');
     const framework = parseFlag(rest, '--framework') as FrameworkId | undefined;
     const asJson = rest.includes('--json');
+    const asSummary = rest.includes('--summary');
 
     const { statSync } = await import('node:fs');
     const info = statSync(targetPath);
@@ -254,6 +299,8 @@ export async function runCli(argv: string[], cwd = process.cwd()): Promise<numbe
 
     if (asJson) {
       console.log(JSON.stringify(results, null, 2));
+    } else if (asSummary) {
+      console.log(formatCheckSummaryMarkdown(results));
     } else {
       for (const fileRes of results) {
         if (fileRes.diagnostics.length === 0) continue;

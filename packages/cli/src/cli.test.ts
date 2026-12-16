@@ -71,6 +71,25 @@ describe('design-guard CLI', () => {
     }
   });
 
+  it('formats Markdown compliance scorecard via --summary and formatCheckSummaryMarkdown', async () => {
+    const { formatCheckSummaryMarkdown } = await import('./index.js');
+    const md = formatCheckSummaryMarkdown([
+      { framework: 'react', diagnostics: [] },
+      {
+        framework: 'react',
+        diagnostics: [
+          { severity: 'error', ruleId: 'a11y/img-alt' },
+          { severity: 'warning', ruleId: 'tailwind/no-arbitrary-value', fix: { start: 0, end: 1 } },
+        ],
+      },
+    ]);
+    assert.ok(md.includes('Design Guard Compliance Scorecard'));
+    assert.ok(md.includes('| Files Scanned | 2 |'));
+    assert.ok(md.includes('| Compliance Score | 50% |'));
+    assert.ok(md.includes('| Auto-Fixable | 1 |'));
+    assert.ok(md.includes('`a11y/img-alt`: 1'));
+  });
+
   it('serves LSP initialize, publishDiagnostics, and quickfix codeAction over stdio streams', async () => {
     const { PassThrough } = await import('node:stream');
     const { pathToFileURL } = await import('node:url');
