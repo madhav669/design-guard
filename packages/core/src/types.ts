@@ -88,10 +88,13 @@ export interface ComponentSpec {
   importPath?: Partial<Record<FrameworkId, string>>;
 }
 
+export type PresetName = 'default' | 'shadcn' | 'radix' | 'mui' | 'tailwind';
+
 /**
  * Full Design Guard configuration.
  */
 export interface DesignGuardConfig {
+  preset?: PresetName;
   tokens: DesignTokens;
   components: ComponentSpec[];
   disabledRules: string[];

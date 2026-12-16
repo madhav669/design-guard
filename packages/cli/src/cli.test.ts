@@ -248,4 +248,26 @@ describe('design-guard CLI', () => {
       assert.ok(frameworks.has(expected as never), `Missing framework ${expected} in polyglot scan`);
     }
   });
+
+  it('supports --preset on init and rejects unknown preset names', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'dg-cli-preset-'));
+    try {
+      const badCode = await runCli(['init', '--preset', 'unknown-ui'], dir);
+      assert.equal(badCode, 1);
+
+      const okCode = await runCli(
+        ['init', '--preset', 'mui', '--no-scripts', '--no-mcp', '--no-hooks', '--no-ci'],
+        dir
+      );
+      assert.equal(okCode, 0);
+      const cfg = JSON.parse(await readFile(join(dir, 'design-guard.config.json'), 'utf8')) as {
+        preset?: string;
+        components: Array<{ importPath?: { react?: string } }>;
+      };
+      assert.equal(cfg.preset, 'mui');
+      assert.equal(cfg.components[0]?.importPath?.react, '@mui/material');
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
 });

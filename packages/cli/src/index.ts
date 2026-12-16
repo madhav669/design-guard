@@ -5,8 +5,11 @@ import { extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   createEnvLLMProvider,
+  isPresetName,
   loadConfig,
+  PRESET_NAMES,
   type FrameworkId,
+  type PresetName,
 } from '@madhavsharmaofficial/design-guard-core';
 import {
   createFullEngine,
@@ -36,7 +39,7 @@ function printHelp(): void {
   console.log(`design-guard — Multi-framework Design System Governance & Migration CLI
 
 Usage:
-  design-guard init [--force] [--no-scripts] [--no-mcp] [--no-hooks] [--no-ci]
+  design-guard init [--preset <default|shadcn|radix|mui|tailwind>] [--force] [--no-scripts] [--no-mcp] [--no-hooks] [--no-ci]
   design-guard check [path] [--framework <id>] [--json | --summary]
   design-guard migrate <file> --framework <id> [--from <ver>] [--to <ver>] [--write]
   design-guard lsp [--stdio]
@@ -248,8 +251,20 @@ export async function runCli(argv: string[], cwd = process.cwd()): Promise<numbe
   }
 
   if (command === 'init') {
+    const presetFlag = parseFlag(rest, '--preset');
+    let preset: PresetName | undefined;
+    if (presetFlag !== undefined) {
+      if (!isPresetName(presetFlag)) {
+        console.error(
+          `Unknown preset: ${presetFlag}. Expected one of: ${PRESET_NAMES.join(', ')}`
+        );
+        return 1;
+      }
+      preset = presetFlag;
+    }
     const res = await runSeamlessInit(cwd, {
       force: rest.includes('--force'),
+      preset,
       skipScripts: rest.includes('--no-scripts'),
       skipMcp: rest.includes('--no-mcp'),
       skipHook: rest.includes('--no-hooks'),

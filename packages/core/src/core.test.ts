@@ -205,4 +205,27 @@ describe('@madhavsharmaofficial/design-guard-core config and engine', () => {
       await rm(dir, { recursive: true, force: true });
     }
   });
+
+  it('auto-detects and loads built-in shadcn, radix, mui, and tailwind presets', async () => {
+    const { writeDefaultConfig, loadConfig } = await import('./config.js');
+    const { detectProjectPreset, getPreset } = await import('./presets.js');
+    const dir = await mkdtemp(join(tmpdir(), 'dg-presets-'));
+    try {
+      // 1. components.json -> shadcn
+      await writeFile(join(dir, 'components.json'), '{"style":"new-york"}', 'utf8');
+      assert.equal(await detectProjectPreset(dir), 'shadcn');
+      await writeDefaultConfig(dir);
+      const shadcnCfg = await loadConfig(dir);
+      assert.equal(shadcnCfg.preset, 'shadcn');
+      assert.equal(shadcnCfg.components[0]?.importPath?.react, '@/components/ui/button');
+
+      // 2. Pure tailwind preset disables raw-element wrapper requirements
+      const tw = getPreset('tailwind');
+      assert.equal(tw.components.length, 0);
+      assert.equal(getPreset('mui').components[0]?.importPath?.react, '@mui/material');
+      assert.equal(getPreset('radix').components[0]?.importPath?.react, '@radix-ui/themes');
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
 });

@@ -1,10 +1,11 @@
 import { chmod, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { writeDefaultConfig } from '@madhavsharmaofficial/design-guard-core';
+import { writeDefaultConfig, type PresetName } from '@madhavsharmaofficial/design-guard-core';
 
 export interface InitWiringOptions {
   force?: boolean;
+  preset?: PresetName;
   skipScripts?: boolean;
   skipMcp?: boolean;
   skipHook?: boolean;
@@ -69,7 +70,7 @@ export async function runSeamlessInit(
   options: InitWiringOptions = {}
 ): Promise<InitWiringResult> {
   const force = options.force ?? false;
-  const configPath = await writeDefaultConfig(cwd, force);
+  const configPath = await writeDefaultConfig(cwd, force, options.preset);
   const updatedFiles: string[] = [configPath];
 
   // 1. Wire package.json scripts if package.json exists
