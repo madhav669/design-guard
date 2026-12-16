@@ -180,6 +180,42 @@ export function Tricky() {
     assert.ok(ids.includes('security/no-target-blank-without-noopener'));
     assert.ok(ids.includes('ds/deprecated-prop'));
   });
+
+  it('ignores hidden inputs, spread-prop DS primitives in components/ui, label-wrapped inputs, and next/og routes', async () => {
+    const engine = createEngine();
+    const formRes = await engine.checkContent(
+      'app/login/page.tsx',
+      `export function Form() {
+        return (
+          <form>
+            <input type="hidden" name="csrf" value="abc" />
+            <label>Email <input type="email" name="email" /></label>
+          </form>
+        );
+      }`,
+      'nextjs'
+    );
+    assert.ok(formRes);
+    const formRules = formRes.diagnostics.map((d) => d.ruleId);
+    assert.ok(!formRules.includes('a11y/input-label'));
+
+    const uiInputRes = await engine.checkContent(
+      'components/ui/input.tsx',
+      `export function Input(props: React.InputHTMLAttributes<HTMLInputElement>) { return <input {...props} />; }`,
+      'react'
+    );
+    assert.ok(uiInputRes);
+    assert.equal(uiInputRes.diagnostics.length, 0);
+
+    const ogRes = await engine.checkContent(
+      'app/api/og/route.tsx',
+      `import { ImageResponse } from 'next/og';
+       export async function GET() { return new ImageResponse(<div style={{ color: '#000' }}>Hi</div>); }`,
+      'nextjs'
+    );
+    assert.ok(ogRes);
+    assert.equal(ogRes.diagnostics.length, 0);
+  });
 });
 
 describe('NextjsAdapter', () => {

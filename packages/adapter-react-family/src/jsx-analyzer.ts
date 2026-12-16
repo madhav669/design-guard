@@ -163,13 +163,25 @@ export function analyzeJsxFamily(
     }
   }
 
+  const isDsPrimitiveFile = /(?:^|[/\\])components[/\\]ui[/\\]/.test(filePath);
+  const isOgImageFile =
+    /(?:^|[/\\])(?:api[/\\]og|opengraph-image|twitter-image)/.test(filePath) ||
+    sourceFile
+      .getImportDeclarations()
+      .some((imp) => imp.getModuleSpecifierValue() === 'next/og');
+
   for (const el of elements) {
     const tagNode = el.getTagNameNode();
     const tagName = tagNode.getText();
     const tagStart = tagNode.getStart();
     const tagEnd = tagNode.getEnd();
+    const isHiddenInput =
+      tagName === 'input' && getAttributeStringValue(el, 'type') === 'hidden';
+    const hasSpreadAttr = el
+      .getAttributes()
+      .some((a) => a.getKind() === SyntaxKind.JsxSpreadAttribute);
 
-    // 1. Raw element governance
+    // 1. Raw element governance (skip hidden form inputs and internal DS UI primitive definitions)
     if (framework === 'react-native' && rnRawElements[tagName]) {
       diagnostics.push({
         ruleId: 'ds/no-raw-element',
@@ -181,7 +193,7 @@ export function analyzeJsxFamily(
         suggestion: `Import <${rnRawElements[tagName]}> from @ds/native for consistent touch targets and tokens.`,
         span: offsetToSpan(content, tagStart, tagEnd),
       });
-    } else {
+    } else if (!isHiddenInput && !isDsPrimitiveFile) {
       const replacement = findReplacingComponent(tagName, framework, config.components);
       if (replacement) {
         diagnostics.push({
@@ -320,8 +332,16 @@ export function analyzeJsxFamily(
         });
       }
 
+      const isWrappedInLabel = el.getAncestors().some((a) => {
+        if (a.getKind() !== SyntaxKind.JsxElement) return false;
+        const openerTag = a.asKindOrThrow(SyntaxKind.JsxElement).getOpeningElement().getTagNameNode().getText();
+        return openerTag === 'label' || openerTag === 'Label';
+      });
       if (
         tagName === 'input' &&
+        !isHiddenInput &&
+        !hasSpreadAttr &&
+        !isWrappedInLabel &&
         !hasAttribute(el, 'aria-label') &&
         !hasAttribute(el, 'aria-labelledby') &&
         !hasAttribute(el, 'id')
@@ -389,10 +409,10 @@ export function analyzeJsxFamily(
     const start = strNode.getStart();
     const end = strNode.getEnd();
 
-    // Hex color check (skip Tailwind arbitrary classes like bg-[#hex], handled by tailwind/no-arbitrary-value)
+    // Hex color check (skip Tailwind arbitrary classes like bg-[#hex] and Satori next/og image routes)
     const hexMatch = raw.match(/#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b/);
     const isTailwindArbitraryHex = /\[#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\]/.test(raw);
-    if (hexMatch && !isTailwindArbitraryHex) {
+    if (hexMatch && !isTailwindArbitraryHex && !isOgImageFile) {
       const matchedToken = matchColorToken(hexMatch[0], config.tokens);
       const tokenHint = matchedToken
         ? `Matches design token "${matchedToken}" (${config.tokens.colors[matchedToken]}).`
