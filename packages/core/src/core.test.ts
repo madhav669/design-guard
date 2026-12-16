@@ -186,4 +186,23 @@ describe('@madhavsharmaofficial/design-guard-core config and engine', () => {
       await rm(dir, { recursive: true, force: true });
     }
   });
+
+  it('handles malformed config JSON, overwrite guards, and unsupported file extensions safely', async () => {
+    const { writeDefaultConfig, loadConfig, CONFIG_FILENAME } = await import('./config.js');
+    const dir = await mkdtemp(join(tmpdir(), 'dg-edge-'));
+    try {
+      await writeDefaultConfig(dir);
+      await assert.rejects(() => writeDefaultConfig(dir, false), /already exists/);
+      await writeDefaultConfig(dir, true);
+
+      await writeFile(join(dir, CONFIG_FILENAME), '{ invalid json', 'utf8');
+      await assert.rejects(() => loadConfig(dir));
+
+      const engine = new DesignGuardEngine();
+      const unsupported = await engine.checkContent('notes.md', '# Hello');
+      assert.equal(unsupported, null);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
 });

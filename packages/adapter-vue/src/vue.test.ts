@@ -45,4 +45,29 @@ div {
     assert.ok(broken);
     assert.ok(broken.diagnostics.some((d) => d.ruleId === 'vue/parse-error'));
   });
+
+  it('produces zero false positives on compliant Vue 3 SFCs', async () => {
+    const engine = new DesignGuardEngine().registerAdapter(VueAdapter);
+    const cleanVue = `
+<template>
+  <div>
+    <Modal v-model:title="pageTitle" />
+    <ul>
+      <li v-for="item in items" :key="item.id">{{ item.label }}</li>
+    </ul>
+    <img src="/banner.png" alt="Banner" />
+    <Button variant="primary">Submit</Button>
+  </div>
+</template>
+
+<style scoped>
+div {
+  color: var(--dg-color-primary-500);
+}
+</style>
+`;
+    const res = await engine.checkContent('Clean.vue', cleanVue);
+    assert.ok(res);
+    assert.equal(res.diagnostics.length, 0);
+  });
 });

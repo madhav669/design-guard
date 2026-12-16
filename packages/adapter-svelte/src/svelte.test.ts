@@ -104,4 +104,26 @@ describe('SvelteAdapter', () => {
     assert.ok(mig.updatedContent.includes('$: if (open) loadData();'));
     assert.ok(mig.updatedContent.includes('doubled = step * 2;'));
   });
+
+  it('produces zero false positives on compliant Svelte 5 Rune components', async () => {
+    const engine = new DesignGuardEngine().registerAdapter(SvelteAdapter);
+    const cleanSvelte = `
+<script lang="ts">
+  let { count = 0 }: { count?: number } = $props();
+  const doubled = $derived(count * 2);
+</script>
+
+<Button variant="primary" onclick={() => count++}>Count: {doubled}</Button>
+<img src="/logo.png" alt="Brand logo" />
+
+<style>
+  .box {
+    background: var(--dg-color-primary-500);
+  }
+</style>
+`;
+    const res = await engine.checkContent('Clean.svelte', cleanSvelte);
+    assert.ok(res);
+    assert.equal(res.diagnostics.length, 0);
+  });
 });

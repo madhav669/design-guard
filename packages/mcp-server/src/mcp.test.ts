@@ -67,6 +67,29 @@ export function PromoBanner() {
     assert.equal(parsed.framework, 'svelte');
     assert.ok(parsed.diagnostics.length >= 2);
 
+    const tokensRes = await client.callTool({ name: 'list_design_tokens', arguments: {} });
+    const tokensJson = JSON.parse((tokensRes.content as Array<{ type: string; text: string }>)[0].text);
+    assert.ok(tokensJson.colors['primary-500']);
+
+    const compRes = await client.callTool({
+      name: 'list_components',
+      arguments: { framework: 'react' },
+    });
+    const compJson = JSON.parse((compRes.content as Array<{ type: string; text: string }>)[0].text);
+    assert.ok(Array.isArray(compJson));
+    assert.ok(compJson.some((c: { name: string }) => c.name === 'Button'));
+
+    const migrateRes = await client.callTool({
+      name: 'migrate_code',
+      arguments: {
+        filePath: 'Btn.tsx',
+        framework: 'react',
+        code: `<Button isDisabled variant="primary">Hi</Button>`,
+      },
+    });
+    const migrateJson = JSON.parse((migrateRes.content as Array<{ type: string; text: string }>)[0].text);
+    assert.ok(migrateJson.updatedContent.includes('disabled'));
+
     await client.close();
     await server.close();
   });

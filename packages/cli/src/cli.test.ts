@@ -238,8 +238,8 @@ describe('design-guard CLI', () => {
   });
 
   it('scans the 7-language polyglot fixture directory end-to-end', async () => {
-    const { resolve } = await import('node:path');
-    const polyglotDir = resolve(process.cwd(), '../../fixtures/polyglot-app');
+    const { fileURLToPath } = await import('node:url');
+    const polyglotDir = fileURLToPath(new URL('../../../fixtures/polyglot-app', import.meta.url));
     const { createFullEngine } = await import('@madhavsharmaofficial/design-guard-mcp');
     const engine = createFullEngine();
     const results = await engine.checkDirectory(polyglotDir);

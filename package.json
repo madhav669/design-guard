@@ -10,6 +10,7 @@
   "scripts": {
     "build": "npm run build -w @madhavsharmaofficial/design-guard-core && npm run build -w @madhavsharmaofficial/design-guard-adapter-react-family -w @madhavsharmaofficial/design-guard-adapter-svelte -w @madhavsharmaofficial/design-guard-adapter-vue -w @madhavsharmaofficial/design-guard-adapter-native && npm run build -w @madhavsharmaofficial/design-guard-mcp && npm run build -w @madhavsharmaofficial/design-guard && npm run build -w @design-guard/dashboard",
     "test": "npm run test --workspaces --if-present",
+    "test:coverage": "node --test --experimental-test-coverage packages/*/dist/**/*.test.js",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "verify": "npm run typecheck && npm run build && npm test"
   },

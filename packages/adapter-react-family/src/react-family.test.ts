@@ -119,6 +119,48 @@ export function Links() {
     assert.ok(!ids.includes('a11y/img-alt'));
     assert.ok(ids.includes('security/no-target-blank-without-noopener'));
   });
+
+  it('produces zero false positives on real-world compliant React + Tailwind components', async () => {
+    const engine = createEngine();
+    const cleanCode = `
+import { Button, Input, Text } from '@ds/ui';
+
+export function CheckoutCard({ onClose }: { onClose: () => void }) {
+  return (
+    <section className="flex flex-col gap-4 rounded-lg bg-slate-900 p-6">
+      <img src="/badge.svg" alt="" />
+      <Text variant="heading-md">Checkout</Text>
+      <Input aria-label="Email address" type="email" placeholder="you@example.com" />
+      <div role="button" tabIndex={0} onClick={onClose} onKeyDown={(e) => e.key === 'Enter' && onClose()}>
+        Dismiss
+      </div>
+      <a href="https://docs.example.com" target="_blank" rel="noopener noreferrer">
+        Docs
+      </a>
+      <Button variant="primary" disabled={false}>Pay now</Button>
+    </section>
+  );
+}`;
+    const res = await engine.checkContent('CheckoutCard.tsx', cleanCode, 'react');
+    assert.ok(res);
+    assert.equal(res.diagnostics.length, 0);
+  });
+
+  it('keeps React and Next.js migrations idempotent on a second pass', async () => {
+    const engine = createEngine();
+    const legacyReact = `
+import { Button } from '@ds/ui';
+export function SaveBtn() {
+  return <Button isDisabled onPress={() => {}} variant="primary">Save</Button>;
+}`;
+    const first = await engine.migrateContent('SaveBtn.tsx', legacyReact, { framework: 'react', toVersion: '19' });
+    assert.ok(first);
+    assert.ok(first.appliedPatches.length >= 2);
+    const second = await engine.migrateContent('SaveBtn.tsx', first.updatedContent, { framework: 'react', toVersion: '19' });
+    assert.ok(second);
+    assert.equal(second.appliedPatches.length, 0);
+    assert.equal(second.updatedContent, first.updatedContent);
+  });
 });
 
 describe('NextjsAdapter', () => {

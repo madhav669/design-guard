@@ -35,6 +35,9 @@ jobs:
       - name: Run full test suite
         run: npm test
 
+      - name: Run test coverage summary
+        run: npm run test:coverage
+
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
