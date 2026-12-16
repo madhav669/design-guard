@@ -2,6 +2,18 @@
 
 All notable changes to **design-guard** are documented in this file.
 
+## [0.2.0] - 2026-12-16
+
+### Added
+- **Zero-config Presets (`--preset shadcn|radix|mui|tailwind`):** Auto-detects stack presets from `components.json` and `package.json` during `design-guard init`.
+- **Zero-config Token & Component Auto-Discovery:** Automatically merges W3C DTCG `tokens.json`, Tailwind v4 `@theme` / `:root` CSS variables, and `src/components` into `design-guard.config.json`.
+- **New AST Governance Rules:**
+  - `tailwind/no-arbitrary-value` (detection + auto-fix for Tailwind arbitrary values).
+  - `a11y/no-clickable-div` (flags non-semantic clickable `<div>` / `<span>` without ARIA `role`).
+  - `ds/no-unknown-prop` and `ds/invalid-variant` (catches hallucinated DS props and invalid variants).
+- **PR Compliance Scorecard:** `design-guard check --summary` outputs a Markdown compliance summary table.
+- **LSP, Seamless Init & Test Hardening:** `design-guard lsp --stdio`, auto-wired scripts/hooks/MCP/CI on `init`, zero-false-positive test suites across all 7 frameworks, and `npm run test:coverage`.
+
 ## [0.1.0] - 2026-12-14
 
 ### Added
