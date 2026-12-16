@@ -36,6 +36,132 @@ describe('design-guard CLI', () => {
     }
   });
 
+  it('auto-wires package.json scripts, .mcp.json, git pre-commit hook, and CI workflow on init', async () => {
+    const { mkdir } = await import('node:fs/promises');
+    const dir = await mkdtemp(join(tmpdir(), 'dg-init-wire-'));
+    try {
+      await writeFile(join(dir, 'package.json'), JSON.stringify({ name: 'sample-app', scripts: { test: 'echo ok' } }), 'utf8');
+      await mkdir(join(dir, '.git'), { recursive: true });
+
+      const code = await runCli(['init'], dir);
+      assert.equal(code, 0);
+
+      const pkg = JSON.parse(await readFile(join(dir, 'package.json'), 'utf8')) as {
+        scripts: Record<string, string>;
+      };
+      assert.equal(pkg.scripts['lint:ds'], 'design-guard check .');
+      assert.equal(pkg.scripts['ui:guard'], 'design-guard ui');
+      assert.equal(pkg.scripts.test, 'echo ok');
+
+      const mcp = JSON.parse(await readFile(join(dir, '.mcp.json'), 'utf8')) as {
+        mcpServers: Record<string, { command: string; args: string[] }>;
+      };
+      assert.deepEqual(mcp.mcpServers['design-guard'], {
+        command: 'npx',
+        args: ['-y', '@madhavsharmaofficial/design-guard-mcp'],
+      });
+
+      const hook = await readFile(join(dir, '.git', 'hooks', 'pre-commit'), 'utf8');
+      assert.ok(hook.includes('design-guard check .'));
+
+      const workflow = await readFile(join(dir, '.github', 'workflows', 'design-guard.yml'), 'utf8');
+      assert.ok(workflow.includes('npx --no-install design-guard check .'));
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('serves LSP initialize, publishDiagnostics, and quickfix codeAction over stdio streams', async () => {
+    const { PassThrough } = await import('node:stream');
+    const { pathToFileURL } = await import('node:url');
+    const { startLspServer } = await import('./lsp.js');
+
+    const dir = await mkdtemp(join(tmpdir(), 'dg-lsp-'));
+    const input = new PassThrough();
+    const output = new PassThrough();
+    const received: Array<Record<string, unknown>> = [];
+    let outBuf = Buffer.alloc(0);
+
+    output.on('data', (chunk: Buffer) => {
+      outBuf = Buffer.concat([outBuf, chunk]);
+      while (true) {
+        const end = outBuf.indexOf('\r\n\r\n');
+        if (end === -1) break;
+        const m = /Content-Length:\s*(\d+)/i.exec(outBuf.subarray(0, end).toString('ascii'));
+        if (!m) break;
+        const len = Number.parseInt(m[1]!, 10);
+        if (outBuf.length < end + 4 + len) break;
+        received.push(JSON.parse(outBuf.subarray(end + 4, end + 4 + len).toString('utf8')) as Record<string, unknown>);
+        outBuf = outBuf.subarray(end + 4 + len);
+      }
+    });
+
+    const sendLsp = (payload: Record<string, unknown>): void => {
+      const json = JSON.stringify(payload);
+      input.write(`Content-Length: ${Buffer.byteLength(json, 'utf8')}\r\n\r\n${json}`);
+    };
+
+    const waitFor = async (pred: (msgs: Array<Record<string, unknown>>) => boolean): Promise<void> => {
+      const deadline = Date.now() + 3000;
+      while (Date.now() < deadline) {
+        if (pred(received)) return;
+        await new Promise((r) => setTimeout(r, 20));
+      }
+      throw new Error('Timed out waiting for LSP response');
+    };
+
+    const srv = await startLspServer(dir, { input, output });
+    try {
+      sendLsp({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {} });
+      await waitFor((msgs) => msgs.some((m) => m.id === 1));
+
+      const uri = pathToFileURL(join(dir, 'Counter.svelte')).toString();
+      sendLsp({
+        jsonrpc: '2.0',
+        method: 'textDocument/didOpen',
+        params: {
+          textDocument: {
+            uri,
+            languageId: 'svelte',
+            version: 1,
+            text: '<script>export let count = 0;</script><img src="/x.png" />',
+          },
+        },
+      });
+      await waitFor((msgs) => msgs.some((m) => m.method === 'textDocument/publishDiagnostics'));
+
+      const pub = received.find((m) => m.method === 'textDocument/publishDiagnostics') as {
+        params: { diagnostics: Array<Record<string, unknown>> };
+      };
+      assert.ok(pub.params.diagnostics.some((d) => d.code === 'a11y/img-alt'));
+      const fixable = pub.params.diagnostics.find((d) => d.code === 'svelte/no-legacy-export-let');
+      assert.ok(fixable);
+
+      sendLsp({
+        jsonrpc: '2.0',
+        id: 2,
+        method: 'textDocument/codeAction',
+        params: {
+          textDocument: { uri },
+          range: fixable.range,
+          context: { diagnostics: [fixable] },
+        },
+      });
+      await waitFor((msgs) => msgs.some((m) => m.id === 2));
+      const actionRes = received.find((m) => m.id === 2) as {
+        result: Array<{ kind: string; edit: { changes: Record<string, Array<{ newText: string }>> } }>;
+      };
+      assert.equal(actionRes.result[0]?.kind, 'quickfix');
+      assert.equal(actionRes.result[0]?.edit.changes[uri]?.[0]?.newText, 'let { count = 0 } = $props();');
+
+      sendLsp({ jsonrpc: '2.0', method: 'textDocument/didClose', params: { textDocument: { uri } } });
+      await waitFor((msgs) => msgs.filter((m) => m.method === 'textDocument/publishDiagnostics').length >= 2);
+    } finally {
+      srv.close();
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
   it('serves /api/registry, /api/check, /api/migrate, and /api/generate via startUiServer', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'dg-ui-srv-'));
     const srv = await startUiServer(dir, 0);

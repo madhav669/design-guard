@@ -23,10 +23,11 @@
 
 In the AI coding era, coding agents and fast-moving teams routinely generate raw `<button>` tags, hardcoded `#hex` colors, unsafe Next.js SSR globals, and outdated framework patterns that silently erode design consistency.
 
-**`design-guard`** solves this at three layers:
+**`design-guard`** solves this at four layers:
 1. **Deterministic AST Governance (`check`):** Uses real compiler/parser ASTs (`ts-morph`, `svelte/compiler`, `@vue/compiler-sfc`, `web-tree-sitter` WASM) across **7 UI ecosystems**—never brittle regexes.
 2. **Version-Targeted Codemods (`migrate`):** Automatically migrates legacy patterns (e.g., Next.js `14 → 16`, Svelte `3 → 5 Runes`, Vue `2 → 3`, SwiftUI `.foregroundColor → .foregroundStyle`, Jetpack Compose Material `2 → 3`) with a reverse-offset-safe patch engine and optional LLM fallback.
-3. **MCP Server & Constrained AI Loop (`mcp`):** Exposes your live tokens and component registry to AI coding agents over Model Context Protocol and auto-fixes generated components before they reach your codebase.
+3. **Live IDE Diagnostics & Quick Fixes (`lsp` + VS Code extension):** Streams real-time squigglies and 1-click Quick Fixes via `design-guard lsp --stdio` and [`extensions/vscode`](extensions/vscode).
+4. **MCP Server & Constrained AI Loop (`mcp`):** Exposes your live tokens and component registry to AI coding agents over Model Context Protocol and auto-fixes generated components before they reach your codebase.
 
 ---
 
@@ -87,11 +88,25 @@ flowchart LR
 
 ## Usage
 
-### 1. Initialize & Check a Project
-```bash
-# Generate design-guard.config.json
-npx @madhavsharmaofficial/design-guard init
+### 1. Seamless 1-Command Setup
 
+Install `@madhavsharmaofficial/design-guard` in your project and run `init` once:
+
+```bash
+npm install -D @madhavsharmaofficial/design-guard
+npx design-guard init
+```
+
+`design-guard init` automatically wires:
+- `design-guard.config.json` (default token & component registry)
+- `package.json` scripts (`"lint:ds": "design-guard check ."`, `"ui:guard": "design-guard ui"`)
+- `.mcp.json` (auto-connects Cursor, Claude Code, Codex, and Antigravity to `@madhavsharmaofficial/design-guard-mcp`)
+- `.git/hooks/pre-commit` (blocks design-system violations before commit when `.git` exists)
+- `.github/workflows/design-guard.yml` (runs `design-guard check .` on PRs)
+
+*(Pass `--no-scripts`, `--no-mcp`, `--no-hooks`, or `--no-ci` to opt out of any step.)*
+
+```bash
 # Scan a directory across all 7 frameworks
 npx @madhavsharmaofficial/design-guard check ./src
 
@@ -127,10 +142,31 @@ Add `design-guard` to your Cursor, Claude, or Antigravity MCP config:
 
 Available MCP tools: `list_design_tokens`, `list_components`, `check_code`, `migrate_code`, and `generate_guarded_component`.
 
-### 4. Launch the Interactive Studio
+### 4. Live IDE Squigglies & Quick Fixes (LSP)
+
+Start the Language Server directly (works in Neovim, Zed, Helix, or via the included [`extensions/vscode`](extensions/vscode) client for VS Code / Cursor / Antigravity):
+
+```bash
+npx @madhavsharmaofficial/design-guard lsp --stdio
+```
+
+### 5. Launch the Interactive Studio
 ```bash
 npx @madhavsharmaofficial/design-guard ui --port 4310
 ```
+
+---
+
+## Frequently Asked Questions (FAQ)
+
+### How does `design-guard` stop AI coding agents from bypassing my design system?
+Connect `@madhavsharmaofficial/design-guard-mcp` (auto-configured in `.mcp.json` by `design-guard init`). Coding agents call `list_design_tokens` and `list_components` before writing UI, `check_code` to audit their own output, and `generate_guarded_component` to run a closed-loop AST validate-and-auto-fix pass before returning code.
+
+### Why use `design-guard` instead of regex or generic ESLint rules?
+`design-guard` parses real compiler ASTs (`ts-morph` for React/Next.js/React Native, `svelte/compiler` for Svelte, `@vue/compiler-sfc` for Vue, and `web-tree-sitter` WASM for SwiftUI and Jetpack Compose) and applies reverse-offset-safe patches—covering web, mobile, and native apps from a single token & component config.
+
+### Does `design-guard` send my source code to external LLMs?
+No, not during `check`, `lsp`, `list_design_tokens`, or `list_components`—all AST checks and deterministic codemods run 100% locally. An external LLM endpoint is only called if `OPENAI_API_KEY` or `DESIGN_GUARD_LLM_API_KEY` is explicitly configured and you invoke `generate_guarded_component` or a fallback migration with no deterministic patches.
 
 ---
 

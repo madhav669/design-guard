@@ -1,23 +1,41 @@
 # design-guard
 
-> Multi-framework AI-era Design System Governance, Deterministic AST Codemod CLI, MCP Registry Server, and Interactive Studio.
+> Multi-framework AI-era Design System Governance, Deterministic AST Codemod CLI, Language Server (LSP), Model Context Protocol (MCP) Server, and Interactive Studio for React, Next.js, React Native, Svelte, Vue, SwiftUI, and Jetpack Compose.
 
-## Supported Frameworks
-- React (`ts-morph`)
-- Next.js 14–16+ (`ts-morph`, SSR/RSC browser-global guards, `await cookies()`/`headers()`, `next/image`)
-- React Native 0.74–0.84+ (`ts-morph`, `accessibilityLabel`, `AsyncStorage` migration)
-- Svelte 3–5+ (`svelte/compiler`, `$props()` & `$derived()` Runes migration)
-- Vue 2–3+ (`@vue/compiler-sfc`, `v-for :key`, `.sync` -> `v-model:`)
-- Swift / SwiftUI (`web-tree-sitter`, `.foregroundColor` -> `.foregroundStyle`)
-- Kotlin / Jetpack Compose (`web-tree-sitter`, Material 2 -> Material 3)
+## Seamless 1-Command Setup
+Install `@madhavsharmaofficial/design-guard` as a devDependency and run `init` once:
+- `npm install -D @madhavsharmaofficial/design-guard`
+- `npx design-guard init` — creates `design-guard.config.json`, adds `lint:ds` and `ui:guard` scripts to `package.json`, writes `.mcp.json` for AI coding agents, installs a `.git/hooks/pre-commit` guard, and adds `.github/workflows/design-guard.yml`.
 
-## CLI & MCP Usage
-- `npx design-guard init`
-- `npx design-guard check ./src`
-- `npx design-guard migrate ./app/page.tsx --framework nextjs --from 14 --to 16 --write`
-- `npx design-guard mcp`
-- `npx design-guard ui --port 4310`
+## Supported Frameworks & AST Parsers
+- React (`ts-morph`): raw `<button>`/`<input>`, hardcoded hex/spacing tokens, `img` `alt`, `target="_blank"` `rel="noopener"`, deprecated DS props
+- Next.js 14–16+ (`ts-morph`): SSR/RSC browser-global guards (`window`, `localStorage`), `await cookies()`/`headers()`, `next/legacy/image` -> `next/image`, `'use client'`
+- React Native 0.74–0.84+ (`ts-morph`): `TouchableOpacity` governance, `accessibilityLabel`, `AsyncStorage` migration
+- Svelte 3–5+ (`svelte/compiler`): `export let` -> `$props()`, ESTree `LabeledStatement` classification (`$derived(...)` vs `$derived.by` / `$effect` human-review warnings)
+- Vue 2–3+ (`@vue/compiler-sfc`): `v-for :key`, `img` `alt`, `.sync` -> `v-model:`, style hex tokens
+- Swift / SwiftUI (`web-tree-sitter` WASM): raw `Button`, `Color` hex, `accessibilityLabel`, `.foregroundColor` -> `.foregroundStyle`
+- Kotlin / Jetpack Compose (`web-tree-sitter` WASM): Compose `Button`, `Color(0xFF...)`, `.dp` tokens, `contentDescription`, Material 2 -> Material 3
+
+## CLI, LSP & MCP Commands
+- `npx @madhavsharmaofficial/design-guard init`
+- `npx @madhavsharmaofficial/design-guard check ./src`
+- `npx @madhavsharmaofficial/design-guard migrate ./app/page.tsx --framework nextjs --from 14 --to 16 --write`
+- `npx @madhavsharmaofficial/design-guard lsp --stdio`
+- `npx -y @madhavsharmaofficial/design-guard-mcp`
+- `npx @madhavsharmaofficial/design-guard ui --port 4310`
+
+## MCP Tools (`@madhavsharmaofficial/design-guard-mcp`)
+1. `check_code` (read-only): AST diagnostics for design tokens, component governance, accessibility, and SSR safety
+2. `list_design_tokens` (read-only): approved colors, spacing, radii, and typography tokens
+3. `list_components` (read-only): approved DS components, required/deprecated props, import paths
+4. `migrate_code` (in-memory transform): deterministic AST framework-version & token migrations
+5. `generate_guarded_component` (in-memory generate + AST validate): closed-loop UI component generation
 
 ## Links
 - GitHub: https://github.com/madhav669/design-guard
+- npm CLI: https://www.npmjs.com/package/@madhavsharmaofficial/design-guard
+- npm MCP: https://www.npmjs.com/package/@madhavsharmaofficial/design-guard-mcp
+- Glama: https://glama.ai/mcp/servers/madhav669/design-guard
+- mcpservers.org: https://mcpservers.org/servers/madhav669/design-guard
+- HOL Guard: https://github.com/hashgraph-online/hol-guard/blob/main/contributions/mcp-servers/mcp.design-guard.json
 - License: MIT

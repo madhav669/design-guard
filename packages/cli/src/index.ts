@@ -6,7 +6,6 @@ import { fileURLToPath } from 'node:url';
 import {
   createEnvLLMProvider,
   loadConfig,
-  writeDefaultConfig,
   type FrameworkId,
 } from '@madhavsharmaofficial/design-guard-core';
 import {
@@ -14,6 +13,8 @@ import {
   generateGuardedComponent,
   startMcpStdioServer,
 } from '@madhavsharmaofficial/design-guard-mcp';
+import { runSeamlessInit } from './init-wiring.js';
+import { startLspServer } from './lsp.js';
 
 const MIME_TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -35,9 +36,10 @@ function printHelp(): void {
   console.log(`design-guard — Multi-framework Design System Governance & Migration CLI
 
 Usage:
-  design-guard init [--force]
+  design-guard init [--force] [--no-scripts] [--no-mcp] [--no-hooks] [--no-ci]
   design-guard check [path] [--framework <id>] [--json]
   design-guard migrate <file> --framework <id> [--from <ver>] [--to <ver>] [--write]
+  design-guard lsp [--stdio]
   design-guard mcp
   design-guard ui [--port <number>]
 
@@ -202,13 +204,25 @@ export async function runCli(argv: string[], cwd = process.cwd()): Promise<numbe
   }
 
   if (command === 'init') {
-    const force = rest.includes('--force');
-    const created = await writeDefaultConfig(cwd, force);
-    console.log(`Created ${created}`);
+    const res = await runSeamlessInit(cwd, {
+      force: rest.includes('--force'),
+      skipScripts: rest.includes('--no-scripts'),
+      skipMcp: rest.includes('--no-mcp'),
+      skipHook: rest.includes('--no-hooks'),
+      skipCi: rest.includes('--no-ci'),
+    });
+    for (const file of res.updatedFiles) {
+      console.log(`Configured ${file}`);
+    }
     return 0;
   }
 
   const config = await loadConfig(cwd);
+
+  if (command === 'lsp') {
+    await startLspServer(cwd, { config });
+    return 0;
+  }
 
   if (command === 'mcp') {
     await startMcpStdioServer(config);

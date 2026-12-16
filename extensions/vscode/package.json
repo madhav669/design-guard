@@ -1,0 +1,46 @@
+{
+  "name": "design-guard-vscode",
+  "displayName": "Design Guard",
+  "description": "Live Design System AST squigglies, accessibility/SSR checks, and 1-click Quick Fixes across React, Next.js, React Native, Svelte, Vue, SwiftUI, and Jetpack Compose.",
+  "version": "0.1.0",
+  "publisher": "madhav669",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/madhav669/design-guard.git"
+  },
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": ["Linters", "Programming Languages"],
+  "keywords": [
+    "design-system",
+    "design-tokens",
+    "ast",
+    "linter",
+    "accessibility",
+    "react",
+    "nextjs",
+    "svelte",
+    "vue",
+    "react-native",
+    "swiftui",
+    "compose"
+  ],
+  "activationEvents": [
+    "workspaceContains:design-guard.config.json"
+  ],
+  "main": "./dist/extension.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "watch": "tsc -w -p tsconfig.json"
+  },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "@types/vscode": "^1.95.0",
+    "typescript": "^5.7.3"
+  }
+}
