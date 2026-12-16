@@ -127,7 +127,7 @@ npx @madhavsharmaofficial/design-guard check ./src --json
 Use the reusable GitHub Action (`action.yml`) in one line on any PR workflow (also writes a step summary):
 
 ```yaml
-- uses: madhav669/design-guard@v0.2.2
+- uses: madhav669/design-guard@v0
   with:
     path: '.'
     comment: 'true'
