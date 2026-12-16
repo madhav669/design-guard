@@ -11,13 +11,22 @@ import {
 let client: LanguageClient | undefined;
 
 function resolveServerCommand(workspaceRoot?: string): { command: string; args: string[] } {
+  const isWin = process.platform === 'win32';
   if (workspaceRoot) {
-    const localBin = join(workspaceRoot, 'node_modules', '.bin', 'design-guard');
+    const localBin = join(
+      workspaceRoot,
+      'node_modules',
+      '.bin',
+      isWin ? 'design-guard.cmd' : 'design-guard'
+    );
     if (existsSync(localBin)) {
       return { command: localBin, args: ['lsp', '--stdio'] };
     }
   }
-  return { command: 'npx', args: ['-y', '@madhavsharmaofficial/design-guard', 'lsp', '--stdio'] };
+  return {
+    command: isWin ? 'npx.cmd' : 'npx',
+    args: ['-y', '@madhavsharmaofficial/design-guard', 'lsp', '--stdio'],
+  };
 }
 
 export function activate(_context: vscode.ExtensionContext): void {

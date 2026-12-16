@@ -2,8 +2,13 @@
   "name": "design-guard-vscode",
   "displayName": "Design Guard",
   "description": "Live Design System AST squigglies, accessibility/SSR checks, and 1-click Quick Fixes across React, Next.js, React Native, Svelte, Vue, SwiftUI, and Jetpack Compose.",
-  "version": "0.1.0",
+  "version": "0.2.1",
   "publisher": "madhav669",
+  "icon": "icon.png",
+  "galleryBanner": {
+    "color": "#0b1220",
+    "theme": "dark"
+  },
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -33,7 +38,9 @@
   "main": "./dist/extension.js",
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "watch": "tsc -w -p tsconfig.json"
+    "watch": "tsc -w -p tsconfig.json",
+    "vscode:prepublish": "npm run build",
+    "package": "npx --yes @vscode/vsce package"
   },
   "dependencies": {
     "vscode-languageclient": "^9.0.1"

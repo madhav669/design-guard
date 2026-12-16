@@ -1,5 +1,6 @@
 {
   "name": "@madhavsharmaofficial/design-guard-mcp",
+  "mcpName": "io.github.madhav669/design-guard",
   "version": "0.2.1",
   "type": "module",
   "bin": {
