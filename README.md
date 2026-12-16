@@ -13,6 +13,8 @@
   <a href="https://github.com/madhav669/design-guard/releases"><img src="https://img.shields.io/github/v/release/madhav669/design-guard?include_prereleases&color=2563eb" alt="Release" /></a>
   <a href="https://glama.ai/mcp/servers/madhav669/design-guard"><img src="https://glama.ai/mcp/servers/madhav669/design-guard/badges/score.svg" alt="madhav669/design-guard MCP server" /></a>
   <a href="https://mcpservers.org/servers/madhav669/design-guard"><img src="https://mcpservers.org/badge.svg" alt="Listed on mcpservers.org" /></a>
+  <a href="https://marketplace.visualstudio.com/items?itemName=madhav669.design-guard-vscode"><img src="https://img.shields.io/visual-studio-marketplace/v/madhav669.design-guard-vscode?label=VS%20Code%20Marketplace&color=007acc" alt="VS Code Marketplace" /></a>
+  <a href="https://open-vsx.org/extension/madhav669/design-guard-vscode"><img src="https://img.shields.io/open-vsx/v/madhav669/design-guard-vscode?label=Open%20VSX&color=a66bff" alt="Open VSX" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/node-%3E%3D22-339933.svg" alt="Node 22+" />
 </p>
@@ -196,6 +198,9 @@ No, not during `check`, `lsp`, `list_design_tokens`, or `list_components`—all 
 
 ## Ecosystem & Directories
 
+- **VS Code Marketplace:** [`madhav669.design-guard-vscode`](https://marketplace.visualstudio.com/items?itemName=madhav669.design-guard-vscode)
+- **Open VSX (Cursor / Windsurf):** [`madhav669/design-guard-vscode`](https://open-vsx.org/extension/madhav669/design-guard-vscode)
+- **Official MCP Registry Manifest:** [`server.json`](server.json) (`io.github.madhav669/design-guard`)
 - **HOL Guard:** Available as an opt-in MCP server (`mcp.design-guard`) in [hashgraph-online/hol-guard](https://github.com/hashgraph-online/hol-guard) ([descriptor](https://github.com/hashgraph-online/hol-guard/blob/main/contributions/mcp-servers/mcp.design-guard.json), [PR #10121](https://github.com/hashgraph-online/hol-guard/pull/10121)).
 - **Glama MCP Directory:** [madhav669/design-guard](https://glama.ai/mcp/servers/madhav669/design-guard)
 - **mcpservers.org:** [madhav669/design-guard](https://mcpservers.org/servers/madhav669/design-guard)

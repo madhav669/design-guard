@@ -2,6 +2,12 @@
 
 All notable changes to **design-guard** are documented in this file.
 
+## [0.2.2] - 2026-12-16
+
+### Fixed & Added
+- **Zero-False-Positive Precision Pass (`adapter-react-family`):** Ignores `<input type="hidden">`, `<label>`/`<Label>` wrapped inputs, `{...props}` spread primitives inside `components/ui/*`, and CSS-variable-incompatible `next/og` `ImageResponse` routes (validated across 151 files in `shadcn-ui/next-template`, `shadcn-ui/taxonomy`, and `nextjs/saas-starter`).
+- **Official MCP Registry & VS Code Packaging:** Added `"mcpName": "io.github.madhav669/design-guard"` to `@madhavsharmaofficial/design-guard-mcp`, root `server.json`, Windows `.cmd` support + Marketplace/Open VSX metadata for `extensions/vscode`.
+
 ## [0.2.1] - 2026-12-16
 
 ### Fixed

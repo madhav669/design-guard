@@ -1,6 +1,6 @@
 {
   "name": "@madhavsharmaofficial/design-guard-adapter-native",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -19,7 +19,7 @@
   "dependencies": {
     "tree-sitter-wasms": "^0.1.13",
     "web-tree-sitter": "0.22.6",
-    "@madhavsharmaofficial/design-guard-core": "0.2.1"
+    "@madhavsharmaofficial/design-guard-core": "0.2.2"
   },
   "devDependencies": {
     "@types/node": "^22.13.0"

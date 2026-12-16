@@ -1,6 +1,6 @@
 {
   "name": "@madhavsharmaofficial/design-guard-adapter-vue",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -18,7 +18,7 @@
   },
   "dependencies": {
     "@vue/compiler-sfc": "^3.5.47",
-    "@madhavsharmaofficial/design-guard-core": "0.2.1"
+    "@madhavsharmaofficial/design-guard-core": "0.2.2"
   },
   "devDependencies": {
     "@types/node": "^22.13.0"

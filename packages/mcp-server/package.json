@@ -1,7 +1,7 @@
 {
   "name": "@madhavsharmaofficial/design-guard-mcp",
   "mcpName": "io.github.madhav669/design-guard",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "type": "module",
   "bin": {
     "design-guard-mcp": "dist/bin.js"
@@ -23,11 +23,11 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
     "zod": "^3.24.2",
-    "@madhavsharmaofficial/design-guard-adapter-native": "0.2.1",
-    "@madhavsharmaofficial/design-guard-adapter-react-family": "0.2.1",
-    "@madhavsharmaofficial/design-guard-adapter-svelte": "0.2.1",
-    "@madhavsharmaofficial/design-guard-adapter-vue": "0.2.1",
-    "@madhavsharmaofficial/design-guard-core": "0.2.1"
+    "@madhavsharmaofficial/design-guard-adapter-native": "0.2.2",
+    "@madhavsharmaofficial/design-guard-adapter-react-family": "0.2.2",
+    "@madhavsharmaofficial/design-guard-adapter-svelte": "0.2.2",
+    "@madhavsharmaofficial/design-guard-adapter-vue": "0.2.2",
+    "@madhavsharmaofficial/design-guard-core": "0.2.2"
   },
   "devDependencies": {
     "@types/node": "^22.13.0"
