@@ -235,6 +235,19 @@ export function analyzeJsxFamily(
         });
       }
 
+      if ((tagName === 'div' || tagName === 'span') && hasAttribute(el, 'onClick') && !hasAttribute(el, 'role')) {
+        diagnostics.push({
+          ruleId: 'a11y/no-clickable-div',
+          category: 'accessibility',
+          severity: 'warning',
+          framework,
+          filePath,
+          message: `Non-semantic <${tagName} onClick={...}> breaks keyboard navigation and bypasses Design System <Button>.`,
+          suggestion: 'Use Design System <Button> or semantic <button type="button">.',
+          span: offsetToSpan(content, tagStart, tagEnd),
+        });
+      }
+
       if (
         tagName === 'input' &&
         !hasAttribute(el, 'aria-label') &&

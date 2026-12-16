@@ -66,6 +66,23 @@ export function Banner() {
     assert.ok(mig.updatedContent.includes('className="bg-primary-500 p-4 rounded-md"'));
   });
 
+  it('flags non-semantic clickable div/span unless an explicit ARIA role is present', async () => {
+    const engine = createEngine();
+    const code = `
+export function Actions() {
+  return (
+    <div>
+      <div onClick={() => {}}>Bad</div>
+      <div role="button" tabIndex={0} onClick={() => {}}>Allowed</div>
+    </div>
+  );
+}`;
+    const res = await engine.checkContent('Actions.tsx', code, 'react');
+    assert.ok(res);
+    const clickableDiags = res.diagnostics.filter((d) => d.ruleId === 'a11y/no-clickable-div');
+    assert.equal(clickableDiags.length, 1);
+  });
+
   it('flags target=_blank without rel=noopener and allows decorative img alt=""', async () => {
     const engine = createEngine();
     const code = `
