@@ -121,6 +121,23 @@ npx @madhavsharmaofficial/design-guard check ./src
 npx @madhavsharmaofficial/design-guard check ./src --json
 ```
 
+#### Post Compliance Scorecard on Every PR
+Add this workflow to post a Markdown Design Guard Compliance Scorecard directly on pull requests:
+
+```yaml
+name: Design Guard PR Scorecard
+on: [pull_request]
+jobs:
+  scorecard:
+    runs-on: ubuntu-latest
+    permissions: { pull-requests: write, contents: read }
+    steps:
+      - uses: actions/checkout@v7
+      - run: npx -y @madhavsharmaofficial/design-guard check . --summary > scorecard.md || true
+      - env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+        run: gh pr comment "${{ github.event.pull_request.number }}" --repo "${{ github.repository }}" --body-file scorecard.md
+```
+
 ### 2. Migrate Between Versions
 ```bash
 # Migrate Next.js 14 -> 16 (SSR safety, async cookies/headers, next/image)
