@@ -25,7 +25,7 @@ inputs:
   version:
     description: 'Version of @madhavsharmaofficial/design-guard CLI to execute'
     required: false
-    default: '0.2.2'
+    default: '0.3.0'
 
 outputs:
   scorecard-path:

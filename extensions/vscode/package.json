@@ -2,7 +2,7 @@
   "name": "design-guard-vscode",
   "displayName": "Design Guard",
   "description": "Live Design System AST squigglies, accessibility/SSR checks, and 1-click Quick Fixes across React, Next.js, React Native, Svelte, Vue, SwiftUI, Jetpack Compose, and Flutter / Flutter Web.",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "publisher": "madhav669",
   "icon": "icon.png",
   "galleryBanner": {

@@ -2,6 +2,15 @@
 
 All notable changes to **design-guard** are documented in this file.
 
+## [0.3.0] - 2026-12-18
+
+### Added
+- **Flutter & Flutter Web Support (`.dart`):** Added `FlutterAdapter` in `@madhavsharmaofficial/design-guard-adapter-native` powered by `web-tree-sitter@0.25.10` (`tree-sitter-dart.wasm`).
+  - `ssr/no-browser-globals-in-ssr`: catches unguarded `dart:html`, `package:web/`, and `dart:js_interop` browser globals while respecting `if (dart.library.html)` conditional imports, `kIsWeb` guards (`if (kIsWeb)`, `!kIsWeb` `else`/ternary, early `return`/`throw`), and local declarations.
+  - `flutter/no-deprecated-raised-button`, `flutter/no-deprecated-flat-button`, `flutter/no-deprecated-outline-button`: auto-fix migrations to `ElevatedButton`, `TextButton`, and `OutlinedButton`.
+  - `ds/no-raw-element`, `token/no-hardcoded-color`, `token/no-hardcoded-spacing`, and `a11y/flutter-image-label` checks across Material/Cupertino widgets.
+- **CLI, MCP, Dashboard & VS Code:** Registered `'flutter'` across MCP `generate_guarded_component`, Dashboard live samples, polyglot fixtures, `pubspec.yaml` / `dart` VS Code activation, and GitHub Marketplace Action listing.
+
 ## [0.2.2] - 2026-12-16
 
 ### Fixed & Added

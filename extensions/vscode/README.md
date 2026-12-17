@@ -19,4 +19,4 @@ npm install
 npm run build
 npm run package
 ```
-Press `F5` in VS Code to launch the Extension Development Host, or install the generated `.vsix` via `code --install-extension design-guard-vscode-0.2.2.vsix`.
+Press `F5` in VS Code to launch the Extension Development Host, or install the generated `.vsix` via `code --install-extension design-guard-vscode-0.3.0.vsix`.

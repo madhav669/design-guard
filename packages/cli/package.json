@@ -1,6 +1,6 @@
 {
   "name": "@madhavsharmaofficial/design-guard",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "type": "module",
   "bin": {
     "design-guard": "dist/bin.js"
@@ -14,8 +14,8 @@
     "prepublishOnly": "npm run typecheck && npm run build && npm test"
   },
   "dependencies": {
-    "@madhavsharmaofficial/design-guard-core": "0.2.2",
-    "@madhavsharmaofficial/design-guard-mcp": "0.2.2"
+    "@madhavsharmaofficial/design-guard-core": "0.3.0",
+    "@madhavsharmaofficial/design-guard-mcp": "0.3.0"
   },
   "devDependencies": {
     "@types/node": "^22.13.0"
