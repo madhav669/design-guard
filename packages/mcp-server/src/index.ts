@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
@@ -22,6 +23,9 @@ import {
   KotlinAdapter,
   SwiftAdapter,
 } from '@madhavsharmaofficial/design-guard-adapter-native';
+
+const require = createRequire(import.meta.url);
+const MCP_SERVER_VERSION: string = (require('../package.json') as { version?: string }).version ?? '0.3.0';
 
 const FRAMEWORK_VALUES = [
   'react',
@@ -303,7 +307,7 @@ export function createDesignGuardMcpServer(
   const engine = createFullEngine(activeConfig);
   const server = new McpServer({
     name: 'design-guard',
-    version: '0.3.0',
+    version: MCP_SERVER_VERSION,
   });
 
   server.tool(

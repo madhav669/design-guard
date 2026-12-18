@@ -12,7 +12,8 @@
     "test": "npm run test --workspaces --if-present",
     "test:coverage": "node --test --experimental-test-coverage packages/*/dist/**/*.test.js",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "verify": "npm run typecheck && npm run build && npm test"
+    "verify": "npm run typecheck && npm run build && npm test",
+    "release:bump": "node scripts/bump-version.mjs"
   },
   "devDependencies": {
     "typescript": "^5.8.2"

@@ -75,3 +75,74 @@ jobs:
 
       - name: Publish to Open VSX (Trusted Publishing)
         run: npx --yes ovsx@latest publish extensions/vscode/*.vsix --trusted-publishing
+
+  publish-npm:
+    name: Publish npm Packages
+    needs: release
+    if: ${{ contains(github.ref_name, '.') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Install & Build
+        run: |
+          npm ci
+          npm run build
+
+      - name: Publish workspaces in dependency order
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          publish_if_needed() {
+            local pkg="$1"
+            local ver
+            ver=$(node -p "require('./$pkg/package.json').version")
+            local name
+            name=$(node -p "require('./$pkg/package.json').name")
+            if npm view "${name}@${ver}" version >/dev/null 2>&1; then
+              echo "Skipping ${name}@${ver} (already published)."
+            else
+              npm publish -w "$name" --access public --provenance
+            fi
+          }
+
+          publish_if_needed packages/core
+          publish_if_needed packages/adapter-react-family
+          publish_if_needed packages/adapter-svelte
+          publish_if_needed packages/adapter-vue
+          publish_if_needed packages/adapter-native
+          publish_if_needed packages/mcp-server
+          publish_if_needed packages/cli
+
+  publish-mcp-registry:
+    name: Publish to Official MCP Registry
+    needs: publish-npm
+    if: ${{ contains(github.ref_name, '.') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install mcp-publisher
+        run: |
+          curl -sL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" | tar -xz mcp-publisher
+          sudo mv mcp-publisher /usr/local/bin/mcp-publisher
+
+      - name: Login & Publish server.json
+        run: |
+          mcp-publisher login github-oidc
+          mcp-publisher publish
