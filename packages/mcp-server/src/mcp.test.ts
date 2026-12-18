@@ -54,6 +54,17 @@ export function PromoBanner() {
     assert.ok(toolNames.includes('migrate_code'));
     assert.ok(toolNames.includes('generate_guarded_component'));
 
+    for (const tool of tools.tools) {
+      assert.equal(tool.inputSchema.type, 'object');
+      assert.ok(
+        tool.inputSchema.properties && Object.keys(tool.inputSchema.properties).length > 0,
+        `Expected non-empty inputSchema.properties for ${tool.name}`
+      );
+      assert.equal(tool.annotations?.readOnlyHint, true);
+      assert.equal(tool.annotations?.destructiveHint, false);
+      assert.equal(tool.annotations?.openWorldHint, false);
+    }
+
     const checkRes = await client.callTool({
       name: 'check_code',
       arguments: {
