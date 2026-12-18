@@ -36,3 +36,12 @@ npm test
 - All PRs must target `main` (direct pushes to `main` are protected).
 - `npm run typecheck`, `npm run build`, and `npm test` must pass in CI.
 - Keep functions small, documented, and free of duplicated logic.
+
+## Releasing
+
+1. Bump all workspace packages, `extensions/vscode`, `server.json`, and `action.yml` in one command:
+   ```bash
+   npm run release:bump <semver>
+   ```
+2. Update `CHANGELOG.md`, open a release PR to `main`, and merge it.
+3. Push a matching `v<semver>` tag to trigger `.github/workflows/release.yml` (GitHub Release, VS Code Marketplace, Open VSX, npm, and Official MCP Registry).
