@@ -14,6 +14,7 @@
   <a href="https://glama.ai/mcp/servers/madhav669/design-guard"><img src="https://glama.ai/mcp/servers/madhav669/design-guard/badges/score.svg" alt="madhav669/design-guard MCP server" /></a>
   <a href="https://mcpservers.org/servers/madhav669/design-guard"><img src="https://mcpservers.org/badge.svg" alt="Listed on mcpservers.org" /></a>
   <a href="https://www.tensorblock.co/mcp/servers/github-madhav669-design-guard-e1a37d78"><img src="https://mcp-index.tensorblock.co/v1/servers/github-madhav669-design-guard-e1a37d78/badge.svg" alt="Indexed on TensorBlock MCP Index" /></a>
+  <a href="https://mcprush.com/to/design-guard-mcp?ref=badge"><img src="https://mcprush.com/badge/design-guard-mcp/score.svg" alt="Design Guard MCP on mcprush" /></a>
   <a href="https://marketplace.visualstudio.com/items?itemName=madhav669.design-guard-vscode"><img src="https://img.shields.io/visual-studio-marketplace/v/madhav669.design-guard-vscode?label=VS%20Code%20Marketplace&color=007acc" alt="VS Code Marketplace" /></a>
   <a href="https://open-vsx.org/extension/madhav669/design-guard-vscode"><img src="https://img.shields.io/open-vsx/v/madhav669/design-guard-vscode?label=Open%20VSX&color=a66bff" alt="Open VSX" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green.svg" alt="MIT License" /></a>
